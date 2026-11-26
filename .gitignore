@@ -1,0 +1,5 @@
+node_modules/
+decks/*/out/shots/
+decks/*/art/*.png
+decks/*/art/log_*.txt
+__pycache__/

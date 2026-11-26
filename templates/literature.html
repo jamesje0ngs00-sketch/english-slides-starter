@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+@font-face{font-family:"PretendardE";font-weight:400;src:url(data:font/woff2;base64,__F_REG__) format("woff2")}
+@font-face{font-family:"PretendardE";font-weight:600;src:url(data:font/woff2;base64,__F_SEMI__) format("woff2")}
+@font-face{font-family:"PretendardE";font-weight:700;src:url(data:font/woff2;base64,__F_BOLD__) format("woff2")}
+@font-face{font-family:"HanjaE";src:url(data:font/woff2;base64,__F_HANJA__) format("woff2")}
+:root{--bg:#F7F4EE;--card:#FFFFFF;--ink:#1F2430;--sub:#4A4F5C;--line:#D9D4CE;--red:#D2491C;--hl:#E8DBC2;--soft:#FBEFE9;--dim:rgba(20,22,28,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:"PretendardE","HanjaE","Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;flex:none;background:var(--bg);overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility 0s linear .28s}
+.slide.cur{opacity:1;visibility:visible;transition:opacity .28s ease}
+.left{position:absolute;left:0;top:0;width:640px;height:568px;display:flex;align-items:center;justify-content:center;padding:84px 40px 10px}
+.card{width:100%;background:var(--card);border-radius:6px;padding:26px 30px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(60,50,30,.06)}
+.slide.cur .card{animation:rise .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.blk+.blk{margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--line)}
+.lbl{font-size:20.4px;font-weight:600;color:var(--sub);margin-bottom:8px}
+.sublbl{font-size:20.4px;font-weight:600;color:var(--sub);margin:16px 0 8px;padding-top:14px;border-top:1.5px dashed var(--line)}
+.ps{font-size:24.6px;line-height:1.78}
+.ps+.ps{margin-top:8px}
+.poem .ps{margin:0;line-height:1.85;padding-left:14px;border-left:3px solid var(--line)}
+.bogi{display:flex;align-items:center;gap:6px}
+.bogi div{flex:1;text-align:center;font-size:19.8px;font-weight:600;padding:9px 4px;border:1.5px solid var(--line);border-radius:6px;color:var(--sub);line-height:1.35}
+.bogi div.on{border-color:var(--red);background:var(--soft);color:var(--ink)}
+.bogi div b{display:block;color:var(--red);font-size:20.4px}
+.bogi i{color:var(--line);font-style:normal;font-weight:700}
+.right{position:absolute;left:640px;top:0;width:640px;height:720px;border-left:1.5px solid var(--line);display:flex;flex-direction:column;justify-content:center;padding:84px 40px 152px 43px}
+.cat{position:absolute;left:43px;top:34px;display:flex;align-items:center;gap:10px;font-size:21.6px;font-weight:700}
+.cat i{display:block;width:6px;height:24px;background:var(--red)}
+.q{display:flex;flex-direction:column}
+.stem{font-size:24.6px;line-height:1.6;color:var(--sub);margin-bottom:12px}
+.stem u{text-underline-offset:4px}
+.boxed{border:1.5px solid var(--sub);padding:0 4px;border-radius:2px}
+.ch{display:flex;gap:10px;font-size:24.6px;line-height:1.6;font-weight:600}
+.num,.cn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-top:3px;border-radius:50%;border:2px solid var(--ink);font-size:20.4px;font-weight:700;line-height:1;transition:color .3s,background .3s,border-color .3s,box-shadow .3s}
+.num.ans.on{color:#fff;background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px rgba(210,73,28,.18)}
+.cn{width:30px;height:30px;font-size:18px;margin:0 6px 0 0;vertical-align:-3px}
+.cn.r{border-color:var(--red);background:var(--red);color:#fff}
+.hr{margin:20px -40px 20px -43px;border-top:1.5px solid var(--line)}
+.exp{position:relative;padding-left:24px}
+.exp .bar{position:absolute;left:0;top:2px;width:7px;height:0;background:var(--red);transition:height .5s cubic-bezier(.2,.7,.2,1)}
+.exp.on .bar{height:var(--bh,150px)}
+.vd{font-size:21.6px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
+.vd b{font-weight:700}.vd.ok b{color:var(--red)}.vd span{color:var(--sub)}
+.el{font-size:24.6px;line-height:1.65}
+.el+.el{margin-top:6px}
+.el b,.dnote b,.tl b,.pt b{color:var(--red);font-weight:700}
+.deepbtn{position:relative;display:inline-flex;margin-top:16px;font:inherit;font-size:19.2px;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px 8px 12px;cursor:pointer;transition:border-color .2s,background .2s}
+.deepbtn.dtop{position:absolute;right:40px;top:26px;margin:0}
+.deepbtn:hover{border-color:var(--red);background:var(--soft)}
+.deepbtn::before{content:"＋";color:var(--red);font-weight:700;margin-right:6px}
+.step{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.step.on{opacity:1;transform:none}
+.hl{background-image:linear-gradient(var(--hl),var(--hl));background-repeat:no-repeat;background-size:0% 100%;transition:background-size .7s cubic-bezier(.4,0,.2,1);padding:1px 0}
+.hl.on{background-size:100% 100%}
+.nobuild .step{opacity:1;transform:none;transition:none}
+.nobuild .hl{background-size:100% 100%;transition:none}
+/* 같은 주석에 묶인 형광 구절(같은 줄)을 위에서 형광펜 색 선으로 잇는다(2026-11-09). 그 주석 단계에 함께 나타남 */
+.hlsvg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.hlsvg line{stroke:var(--hl);stroke-width:3;stroke-linecap:round}
+.hlsvg .hlink{opacity:0;transition:opacity .4s ease .3s}
+.hlsvg .hlink.on,.nobuild .hlsvg .hlink,body.editing .hlsvg .hlink{opacity:1}
+.snap .hl,.snap .step,.snap .exp .bar{transition:none!important}
+
+/* cover */
+.cover{display:flex;flex-direction:column;justify-content:center;padding:30px 96px 166px}
+.cover .kick{font-size:21.6px;font-weight:600;color:var(--red);letter-spacing:.06em;display:flex;align-items:center;gap:10px}
+.cover .kick i{display:block;width:6px;height:22px;background:var(--red)}
+.cover h1{font-size:64.8px;line-height:1.3;font-weight:700;margin:16px 0 8px}
+.cover .by{font-size:25.2px;color:var(--sub)}
+.qcards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:36px}
+.qc{background:#fff;border-radius:6px;padding:18px 18px 20px;cursor:pointer;border:1.5px solid transparent;transition:border-color .2s,transform .2s;text-align:left;font:inherit;color:inherit}
+.qc:hover{border-color:var(--red);transform:translateY(-3px)}
+.qc .qn{font-size:33.6px;font-weight:700;color:var(--red)}
+.qc .qt{font-size:21.6px;font-weight:700;margin:6px 0 6px}
+.qc .qs{font-size:19.2px;line-height:1.5;color:var(--sub);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cover .hint{position:absolute;left:96px;top:30px;font-size:19.2px;color:var(--sub)}
+.cover .hint kbd{font:inherit;font-weight:600;border:1.5px solid var(--line);border-radius:4px;padding:1px 7px;margin:0 2px;background:#fff}
+.seal{position:absolute;right:110px;top:44px;width:104px;height:156px;border:4px solid var(--red);border-radius:10px;color:var(--red);display:grid;grid-template-rows:repeat(3,1fr);grid-auto-flow:column;direction:rtl;align-items:center;justify-items:center;font-family:"HanjaE",serif;font-size:37px;line-height:1;transform:rotate(4deg);opacity:.9;padding:8px}
+
+/* flow */
+.fhd{position:absolute;left:40px;top:34px;display:flex;align-items:center;gap:10px;font-size:22.8px;font-weight:700}
+.fhd i{display:block;width:6px;height:24px;background:var(--red)}
+.fhd em{font-style:normal;color:var(--sub);font-weight:600}
+.fgrid{position:absolute;left:40px;right:40px;top:324px;translate:0 -50%;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 34px}
+.fgrid.two{grid-template-columns:repeat(2,1fr);gap:20px 34px}
+.fgrid.two .fn p{font-size:21.6px;color:var(--ink)}
+.fn{position:relative;background:#fff;border-radius:8px;padding:16px 18px 14px;min-height:200px;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(60,50,30,.06)}
+.fn .no{font-size:18px;font-weight:700;color:var(--red)}
+.fn h5{font-size:24px;line-height:1.4;margin:4px 0 8px}
+.fn p{font-size:20.4px;line-height:1.55;color:var(--sub)}
+.fn .chips{margin-top:auto;padding-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:18px;font-weight:600;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.fn:not(:nth-child(4n))::after{display:none;content:"→";position:absolute;right:-26px;top:50%;transform:translateY(-50%);color:var(--red);font-weight:700;font-size:26.4px}
+.fcap{position:absolute;left:40px;right:40px;bottom:30px;font-size:20.4px;color:var(--sub)}
+/* story (전체 줄거리) */
+.sgrid{position:absolute;left:40px;right:40px;top:326px;translate:0 -50%;display:grid;grid-template-columns:repeat(4,1fr);gap:0 34px}
+.sp{position:relative;background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(60,50,30,.06)}
+.sp img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:var(--bg)}
+.sp .tag{align-self:flex-start;margin:14px 18px 0;font-size:18px;font-weight:700;color:var(--sub);border:1.5px solid var(--line);border-radius:999px;padding:2px 11px}
+.sp .tag.in{color:#fff;background:var(--red);border-color:var(--red)}
+.sp p{font-size:22.8px;line-height:1.6;padding:10px 18px 18px}
+.sp:not(:last-child)::after{content:"→";position:absolute;right:-27px;top:105px;color:var(--red);font-weight:700;font-size:26.4px}
+.sp{overflow:visible}.sp img{border-radius:8px 8px 0 0}
+/* 줄거리 크게 보기: 클릭마다 한 컷이 화면 가득, 마지막 클릭에 4컷으로 돌아옴 */
+.sz{position:absolute;inset:0;z-index:3;background:var(--bg);opacity:0;visibility:hidden;transform:scale(1.03);transition:opacity .5s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s linear .5s}
+.sz.on{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.sz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sz .scband{position:absolute;left:0;right:0;top:0;padding:26px 300px 60px 56px;background:linear-gradient(to bottom,rgba(247,244,238,.92) 0,rgba(247,244,238,.78) 55%,rgba(247,244,238,0) 100%)}
+.sz .scno{font-size:20.4px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:10px}
+.sz .scno i{display:block;width:6px;height:20px;background:var(--red)}
+.sz .tag{font-size:18px;font-weight:700;color:var(--sub);border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:2px 11px}
+.sz .tag.in{color:#fff;background:var(--red);border-color:var(--red)}
+.sz h2{font-size:34px;line-height:1.45;font-weight:700;margin-top:8px}
+.sz .sdots{position:absolute;right:40px;top:30px;display:flex;gap:6px;z-index:2}
+.sz .sdots span{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--sub);background:#fff}
+.sz .sdots span.on{border-color:var(--red);background:var(--red);color:#fff}
+/* 표지: 대표 그림 위에 제목·메뉴 (예고편이 끝나면 차례로 나타남) */
+.cover.hasart{background:#15171c}
+.cvart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover.hasart::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(14,16,20,.86) 0,rgba(14,16,20,.62) 42%,rgba(14,16,20,0) 68%)}
+.cvtext{position:relative;z-index:2}
+.cover.hasart .cvtext{color:#F7F4EE}.cover.hasart .by{color:#E6DED1}
+.cover .seal{z-index:2}
+.cvmenu{margin-top:40px;display:flex;flex-direction:column;gap:18px}
+.cvrow{display:flex;align-items:center;gap:10px;font-size:24px}
+.cvrow>b{font-size:19.2px;color:var(--red);width:64px;flex:none}
+.cover.hasart .cvrow>b{color:#EE8A62}
+.cvl{font:inherit;font-size:24px;font-weight:600;background:none;border:0;border-bottom:2px solid transparent;color:inherit;cursor:pointer;padding:3px 2px}
+.cvl:hover{border-bottom-color:var(--red)}
+.cvrow .dot{opacity:.55}
+.cvq{font:inherit;font-size:22.8px;font-weight:700;width:60px;height:60px;border-radius:50%;border:2.5px solid var(--red);background:rgba(255,255,255,.08);color:inherit;cursor:pointer;margin-right:4px}
+.cvq:hover{background:var(--red);color:#fff}
+.cover.hasart .cvtext>*,.cover.hasart .seal{opacity:0}
+.cover.cvin .kick{animation:fadeup .6s ease .1s forwards}
+.cover.cvin h1{animation:dropin .9s cubic-bezier(.2,.7,.2,1) .25s forwards}
+.cover.cvin .by{animation:fadeup .6s ease .6s forwards}
+.cover.cvin .seal{animation:stamp .45s cubic-bezier(.3,1.6,.5,1) 1s forwards}
+.cover.cvin .cvmenu{animation:fadeup .7s ease 1.3s forwards}
+.cover.cvskip .cvtext>*{animation:none!important;opacity:1}.cover.cvskip .seal{animation:none!important;opacity:.9}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dropin{from{opacity:0;transform:translateY(-24px) scale(1.04)}to{opacity:1;transform:none}}
+@keyframes stamp{0%{opacity:0;transform:rotate(4deg) scale(1.8)}100%{opacity:.9;transform:rotate(4deg) scale(1)}}
+/* 예고편 (소리 없음, 그림은 4% 안으로만 다가감) */
+.trailer{position:absolute;inset:0;z-index:20;background:#000;transition:opacity .8s ease;pointer-events:none}
+.trailer.done{opacity:0}
+.tshot{position:absolute;inset:0;opacity:0;overflow:hidden}
+.tshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tshot::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(to bottom,rgba(10,11,14,.72),rgba(10,11,14,0))}
+.tshot p{position:absolute;left:0;right:0;top:140px;z-index:2;text-align:center;font-size:40px;font-weight:700;color:#F7F4EE;text-shadow:0 2px 14px rgba(0,0,0,.55);opacity:0}
+.trailer.play .tshot{animation:shot 2.9s linear var(--d) forwards}
+.trailer.play .tshot img{animation:near 2.9s linear var(--d) forwards}
+.trailer.play .tshot p{animation:line 2.9s ease var(--d) forwards}
+@keyframes shot{0%{opacity:0}17%{opacity:1}83%{opacity:1}100%{opacity:0}}
+@keyframes near{from{transform:scale(1)}to{transform:scale(1.04)}}
+@keyframes line{0%,22%{opacity:0;transform:translateY(8px)}34%,80%{opacity:1;transform:none}100%{opacity:0}}
+/* 빈칸: 괄호만 보이다가 클릭(단계)마다 빨간 굵은 글씨로 나타남. 빈칸 자체를 눌러도 열림 */
+.blank{position:relative;display:inline-block;text-indent:0;text-align:center;white-space:nowrap;background:#fff;border:2.5px solid #F1E4D2;border-radius:7px;padding:1px 12px;margin:0 4px 0 6px;line-height:1.3;vertical-align:baseline}
+.blank .bx{color:transparent;font-weight:700;transition:color .35s}
+.blank:not(.on):not(.open){cursor:pointer}
+.blank.on .bx,.blank.open .bx,.nobuild .blank .bx{color:var(--red)}
+/* 한자 풀이 책갈피 리본 */
+.rib{display:none;position:absolute;right:0;top:-15px;width:12px;height:17px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);cursor:pointer}
+.blank.on .rib,.blank.open .rib,.nobuild .rib{display:block}
+.blank.hj.on,.blank.hj.open{cursor:pointer}
+.hjc{display:flex;align-items:center;justify-content:center;gap:26px;margin:26px 0 18px}
+.hjc>i{font-style:normal;font-size:40px;color:var(--sub)}
+.hjk{display:flex;flex-direction:column;align-items:center;gap:8px}
+.hjk b{font-family:"HanjaE",serif;font-size:110px;line-height:1;color:var(--ink);font-weight:400}
+.hjk span{font-size:26px;font-weight:700;color:var(--red);opacity:0;transform:translateY(8px);transition:opacity .4s ease var(--d),transform .4s ease var(--d)}
+.bm{display:inline-block;position:relative;width:0;height:1em;vertical-align:top;cursor:pointer}
+.bm::before{content:"";position:absolute;left:1px;top:-7px;width:10px;height:14px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.bm::after{content:"";position:absolute;left:-6px;top:-12px;width:24px;height:24px}  /* 단어 오른쪽 위의 작은 책갈피, 누르는 영역은 넓게 */
+#sheet .cdx p{font-size:24px;line-height:1.55;margin:12px 0;opacity:0;transform:translateY(8px);transition:opacity .4s ease var(--d),transform .4s ease var(--d)}
+#sheet.open .cdx p{opacity:1;transform:none}
+#sheet .cdx p.ex{background:var(--soft);border-radius:8px;padding:8px 14px}
+#sheet .cdx b{color:var(--red)}
+.hjg{text-align:center;font-size:28px;font-weight:700;opacity:0;transition:opacity .5s ease var(--d)}
+#sheet.open .hjk span,#sheet.open .hjg{opacity:1;transform:none}
+/* 지문 길잡이 표 */
+.gwrap{position:absolute;left:40px;right:40px;top:330px;translate:0 -50%}
+.gtab{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(60,50,30,.06)}
+.gtab th{width:150px;background:#EFE9E0;font-size:22.8px;font-weight:700;padding:9px 14px;border-bottom:1.5px solid var(--line);text-align:center}
+.gtab td{font-size:22.8px;line-height:1.55;padding:9px 24px;border-bottom:1.5px solid var(--line)}
+.gtab tr:last-child th,.gtab tr:last-child td{border-bottom:0}
+.gtab .cn{width:27px;height:27px;font-size:16.8px;vertical-align:-2px}
+/* 등장인물: 위에 글, 아래에 초상(화면 끝까지) */
+.pminor{position:absolute;left:40px;right:40px;top:78px;font-size:21.6px;line-height:1.5;color:var(--sub)}
+.pminor b{color:var(--ink);margin-right:12px}
+.pmain{position:absolute;left:80px;right:80px;top:84px;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.pc{display:flex;flex-direction:column;min-height:0}
+/* 작품 구조(structure, type "irony"): 윗줄 '인물의 눈'(금빛) ↔ 아랫줄 '실제'(어두운 칸), 사이에 금이 가고 제목의 반어로 매듭 */
+.stru{position:absolute;left:40px;right:40px;top:104px;height:440px}
+.stru .rlab{position:absolute;left:0;width:52px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;letter-spacing:.18em;font-size:19.2px;font-weight:700;border-radius:8px}
+.stru .rlab.a{top:0;height:216px;background:#F1E4D2;color:#7A5A1E}
+.stru .rlab.b{top:256px;height:178px;background:#2F3340;color:#fff}
+.stru .cols{position:absolute;left:72px;right:0;top:0;display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:34px}
+.stru .sa{position:relative;height:216px;box-sizing:border-box;background:#FFFBF2;border:2px solid #D9BE86;border-top:6px solid #C49A45;border-radius:8px;padding:12px 16px;transition:background .6s,border-color .6s}
+.stru .sa:nth-child(-n+2)::after{content:"";position:absolute;right:-27px;top:92px;border:11px solid transparent;border-left:14px solid #C49A45}
+.stru .era{display:inline-block;font-size:19.2px;font-weight:700;color:#7A5A1E;background:#F1E4D2;border-radius:999px;padding:1px 12px}
+.stru .key{font-size:36px;font-weight:700;line-height:1.25;margin:10px 0 4px}
+.stru .ln1{font-size:24px;line-height:1.4;color:var(--ink)}
+.stru .qt{margin-top:12px;font-size:22px;line-height:1.45;color:#5A4520;border-left:3px solid #D9BE86;padding-left:10px}
+.stru .at{float:right;font-style:normal;font-size:18px;font-weight:700;color:var(--red);margin-top:2px}
+.stru .qt{white-space:nowrap}
+.stru .crk{position:absolute;left:72px;width:calc(100% - 72px);top:220px;height:32px;overflow:visible}
+.stru .crk path{fill:none;stroke:#2F3340;stroke-width:3;stroke-linejoin:round;stroke-dasharray:1300;stroke-dashoffset:1300}
+.stru .crk.on path,.nobuild .stru .crk path{stroke-dashoffset:0}
+.stru .crk.step{transform:none}
+.stru:has(.crk.on) .sa:not(:last-child)::after,.nobuild .stru .sa:nth-child(-n+2)::after{border-left-color:#888780}
+.stru .sb{position:relative;margin-top:40px;height:178px;box-sizing:border-box;background:#2F3340;color:#fff;border-radius:8px;padding:14px 18px}
+.stru .sb .key{font-size:32px;color:#F5C4B3;margin:6px 0 8px}
+.stru .sb .ln1{color:#fff}
+.stru .sb.here{outline:3px solid var(--red);outline-offset:2px}
+.stru .sb .tag{position:absolute;right:12px;top:-14px;font-size:18px;font-weight:700;color:#fff;background:var(--red);border-radius:999px;padding:1px 12px}
+.stru .knot{position:absolute;left:72px;right:0;top:350px;height:116px;box-sizing:border-box;display:flex;align-items:center;gap:26px;background:#fff;border:2px solid #F1E4D2;border-radius:10px;padding:0 26px}
+.stru .knot .stamp{flex:none;width:84px;height:84px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;border:4px solid var(--red);border-radius:8px;color:var(--red);font-family:"HanjaE",serif;font-size:31px;line-height:1;transform:rotate(-6deg)}
+.stru .knot.on .stamp{animation:stamp .45s cubic-bezier(.3,1.6,.5,1)}
+.stru .knot h4{font-size:28.8px;font-weight:700;margin:0 0 4px}
+.stru .knot h4 b{color:var(--red)}
+.stru .knot p{font-size:22.8px;line-height:1.4;margin:0}
+.stru .knot .side{margin-left:auto;flex:none;font-size:20.4px;line-height:1.5;text-align:right;color:var(--ink);border-left:2px solid var(--line);padding-left:20px}
+.stru .knot .side b{color:var(--red)}
+.rdg{position:absolute;left:40px;right:40px;top:96px;height:458px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px}
+.rdk{background:#fff;border:2px solid #F1E4D2;border-radius:10px;padding:14px 20px;display:flex;flex-direction:column;gap:6px}
+.rdk h4{display:flex;align-items:center;gap:10px;font-size:27px;font-weight:700;margin:0}
+.rdk h4 i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-size:20px;display:flex;align-items:center;justify-content:center}
+.rdk .q{font-size:21.6px;font-weight:700;color:var(--red)}
+.rdk .ex{font-size:21.6px;line-height:1.45;color:#5A4520;border-left:3px solid #D9BE86;padding-left:10px}
+.rdk .how{font-size:22.8px;line-height:1.45}
+.pmain.many{left:48px;right:48px;gap:30px}
+/* 인물이 셋 이상이면 초상은 소개글 바로 아래에 온전한 크기로(아래로 밀어 화면 끝에 걸치지 않게) */
+.pmain.many .pc img{flex:none;width:100%;height:auto;object-fit:contain}
+.pc .ptag{align-self:flex-start;margin-bottom:8px;font-size:18px;font-weight:700;color:var(--sub);background:#ECE8E2;border-radius:999px;padding:2px 12px}
+.pc .ptag.hot{color:#fff;background:var(--red)}
+.pc h5{font-size:28.8px;font-weight:700;display:flex;align-items:center;gap:10px}
+.pc h5 i{display:block;width:6px;height:26px;background:var(--red)}
+.pc p{font-size:22.8px;line-height:1.6;margin:6px 0 12px;height:4.8em;overflow:hidden}
+.pc img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:center bottom}
+/* 전체 줄거리: 필름처럼 옆으로 넘김 */
+.fdots{position:absolute;right:40px;top:30px;display:flex;gap:6px}
+.fdots span{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--sub);background:#fff}
+.fdots span.on{border-color:var(--red);background:var(--red);color:#fff}
+.fcaps{position:absolute;left:56px;right:56px;top:76px;height:76px}
+.fc{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;font-size:25.2px;line-height:1.5;font-weight:600}
+.fc.on{opacity:1}
+.fc .tag{font-size:18px;font-weight:700;color:var(--sub);border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:2px 11px;margin-right:10px;vertical-align:2px}
+.fc .tag.in{color:#fff;background:var(--red);border-color:var(--red)}
+.film{position:absolute;left:0;right:0;top:162px;height:547px}
+.ftrack{position:absolute;left:0;top:0;height:100%;display:flex;gap:40px;transform:translateX(calc(230px - var(--k,0) * 860px));transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.fcut{flex:none;width:820px;height:547px;opacity:.35;transform:scale(.9);transition:opacity .8s,transform .8s}
+.fcut.on{opacity:1;transform:none}
+.fcut img{width:100%;height:100%;object-fit:contain;border-radius:8px;box-shadow:0 10px 30px rgba(40,30,20,.18)}
+/* 개념 정리 */
+.ctag{background:var(--red);color:#fff;font-size:18px;border-radius:999px;padding:2px 12px}
+.cpair{position:absolute;left:40px;right:40px;top:334px;translate:0 -50%;display:grid;grid-template-columns:1fr 60px 1fr;align-items:stretch}
+.cpair .carrow{align-self:center}
+.cbox{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding-bottom:12px}
+.cbox h5{background:#F1E4D2;font-size:22.8px;text-align:center;padding:10px;border-radius:9px 9px 0 0;margin-bottom:8px}
+.cbox ul{list-style:none}
+.cbox li{font-size:22.8px;line-height:1.6;margin:8px 24px;padding-left:16px;text-indent:-16px}
+.cbox li::before{content:"•";color:var(--red);margin-right:8px}
+.carrow{text-align:center;font-size:34px;font-weight:700;color:var(--red)}
+.cwrap{position:absolute;left:40px;right:40px;top:334px;translate:0 -50%}
+.ctab{width:100%;border-collapse:collapse;border-top:2px solid var(--sub);border-bottom:2px solid var(--sub)}
+.ctab th{width:40%;background:#ECE8E2;font-size:22.8px;font-weight:600;line-height:1.55;padding:20px 22px;text-align:center;border-bottom:1.5px solid var(--line)}
+.ctab td{background:#fff;font-size:22.8px;line-height:1.55;padding:20px 26px;border-bottom:1.5px solid var(--line)}
+.ccirc{position:absolute;left:40px;right:40px;top:334px;translate:0 -50%;display:grid;grid-template-columns:220px 1fr;align-items:center;gap:30px}
+.cball{width:200px;height:200px;border-radius:50%;background:#F1D9C2;display:flex;align-items:center;justify-content:center;font-size:28.8px;font-weight:700}
+.ccirc .cbox{padding:12px 0}
+/* 지문 분석 머리글 아래 장면 캡션, 오른쪽 쪽 표시 */
+.segcap{position:absolute;left:56px;right:420px;top:72px;font-size:21.6px;color:var(--sub);line-height:1.4}
+.page{position:absolute;right:40px;top:74px;font-size:19.2px;font-weight:700;color:var(--red);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px 14px}
+.seg .atext{top:344px}.seg .notes{top:344px}
+/* 지문 분석(교재 줄 그대로): 한 줄 = 교재 한 줄, 형광 바로 아래에 주석 */
+.bookwrap{position:absolute;left:24px;right:24px;top:110px;bottom:152px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+.bookcard{position:relative;padding:14px 30px 0 70px}
+.ln{position:relative;font-size:24px;line-height:36px;white-space:nowrap;padding-bottom:34px}
+.ln .lt{display:inline-block;white-space:nowrap;vertical-align:top}
+.ln.jf .lt{text-align:justify;text-align-last:justify;text-justify:inter-word}
+.ln.c-m{text-align:center}.ln.c-p .lt{padding-left:.7em}.ln.c-q .lt{padding-left:1em}.ln.c-qp .lt{padding-left:1.7em}.ln.c-v .lt{padding-left:1em}
+.ln .lno{position:absolute;left:-52px;top:0;width:36px;text-align:right;font-size:18px;color:var(--sub)}
+.ln b{font-weight:700}
+.ann{position:absolute;left:0;top:36px;white-space:nowrap;font-size:21px;line-height:30px;color:var(--ink);background:var(--soft);border-radius:5px;padding:0 12px}
+.ann.pnote{position:relative;top:auto;left:auto;display:inline-block;margin:0 0 14px 1em}
+.ann.pnote::before{display:none}
+.ann::before{display:none}  /* 주석 꼬리 없음(2026-11-09 사용자 확정) */
+.voc{position:relative;cursor:pointer}  /* 밑줄 없음(2026-11-09 사용자 확정), 책 아이콘만 */
+.voc .vic{position:absolute;top:-9px;right:-10px;width:13px;height:13px;color:#185FA5}
+.voc::after{content:"";position:absolute;right:-14px;top:-14px;width:22px;height:22px}  /* 누르는 영역은 아이콘보다 넓게 */
+.vtip{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);z-index:6;white-space:nowrap;font-size:21px;line-height:1.45;font-weight:400;letter-spacing:0;color:#0C447C;background:#fff;border:2px solid #185FA5;border-radius:8px;padding:4px 14px;text-align:left}
+.vtip b{font-weight:700;margin-right:10px}
+.vtip span{display:block;text-align:left;text-align-last:left;word-spacing:0}.vtip em{font-family:inherit;margin-left:2px}.vtip .v1 em{font-style:normal;font-size:18px;color:#185FA5}.vtip .v2{color:#1F2430}.vtip .v3{font-size:18px;color:#0C447C}
+.wd .wpos,.wd .wmore{font-style:normal;color:#4A4F5C;font-size:.85em}
+
+.ann .nb{flex:none;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ann b{color:var(--red);font-weight:700}
+.poemgrp{position:relative;margin:0}
+.poemgrp::after{content:"";position:absolute;right:52px;top:6px;bottom:40px;width:12px;border:2px solid var(--sub);border-left:0}
+.poemgrp .plbl{position:absolute;right:0;top:calc(50% - 17px);translate:0 -50%;font-size:22.8px;color:var(--sub)}
+.prsgrp{position:relative}
+.prsgrp::before{content:"";position:absolute;left:-15px;top:6px;bottom:40px;width:9px;border:2px solid var(--sub);border-right:0}
+.prsgrp .blbl{position:absolute;left:-68px;top:calc(50% - 17px);translate:0 -50%;z-index:1;background:#fff;font-size:22.8px;color:var(--sub);padding:2px 0}
+body.editing .ann{outline:1.5px dashed rgba(210,73,28,.45)}
+.segsum{box-sizing:border-box;width:var(--bw,auto);display:flex;align-items:baseline;gap:14px;background:#fff;border:2px solid #F1E4D2;border-radius:10px;padding:10px 22px;font-size:22.8px;line-height:1.5}
+.segsum b{flex:none;color:#fff;background:var(--red);font-size:18px;border-radius:999px;padding:1px 12px}
+/* scene (지문 분석 앞 장면 그림) */
+.scene{background:var(--bg)}
+.scene .scimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scene .scband{position:absolute;left:0;right:0;top:0;padding:26px 400px 60px 56px;background:linear-gradient(to bottom,rgba(247,244,238,.92) 0,rgba(247,244,238,.78) 55%,rgba(247,244,238,0) 100%)}
+.scene .scno{font-size:20.4px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:10px}
+.scene .scno i{display:block;width:6px;height:20px;background:var(--red)}
+.scene h2{font-size:38.4px;font-weight:700;margin:6px 0 4px}
+.scene .scp{font-size:24px;line-height:1.55;color:var(--sub)}
+/* 장면 설명이 문장 목록일 때: 글 뒤 그림만 살짝 흐리고 밝게(아래로 갈수록 그림이 그대로 드러남), 글씨는 진하게 */
+.scene .scband.lines{padding:22px 150px 52px 56px;background:linear-gradient(to bottom,rgba(247,244,238,.94) 0,rgba(247,244,238,.88) calc(100% - 52px),rgba(247,244,238,.45) calc(100% - 26px),rgba(247,244,238,0) 100%)}
+.scene .scband.lines::before{content:"";position:absolute;inset:0;z-index:-1;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 52px),rgba(0,0,0,.4) calc(100% - 26px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 52px),rgba(0,0,0,.4) calc(100% - 26px),transparent)}
+.scene .scband.lines{isolation:isolate}
+.scene .scband.lines h2,.scene .scband.lines .scno{width:max-content;max-width:calc(100% - 300px)}
+.scene .scband.lines .scp{color:var(--ink);font-weight:500;padding-left:22px;position:relative;margin-top:4px;text-shadow:0 0 8px rgba(247,244,238,.9)}
+.scene .scband.lines .scp.step{max-height:0;margin-top:0;overflow:hidden;transition:opacity .35s ease,transform .35s ease,max-height .35s ease,margin-top .35s ease}
+.scene .scband.lines .scp.step.on,.nobuild .scene .scband.lines .scp.step,body.editing .scene .scband.lines .scp.step{max-height:160px;margin-top:4px}
+.scene .scband.lines .scp::before{content:"";position:absolute;left:4px;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--red)}
+
+/* chrome */
+#prog{position:absolute;left:0;right:0;bottom:0;height:5px;display:flex;gap:3px;z-index:5}
+#prog div{flex:1;background:rgba(0,0,0,.06);position:relative;overflow:hidden}
+#prog div i{position:absolute;left:0;top:0;bottom:0;background:var(--red);transition:width .3s}
+#bar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,0);display:flex;align-items:center;gap:4px;padding:6px;background:rgba(31,36,48,.92);color:#fff;border-radius:10px;font-size:15px;z-index:30;opacity:0;transition:opacity .25s;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+body.ui #bar,#bar:hover{opacity:1}
+#bar button{font:inherit;color:#fff;background:none;border:0;padding:8px 11px;border-radius:6px;cursor:pointer;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.12)}
+#bar button.act{background:var(--red)}
+#bar .ctr{padding:0 10px;font-variant-numeric:tabular-nums;min-width:150px;text-align:center;white-space:nowrap}
+#bar .sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 4px}
+.scrim{position:absolute;inset:0;background:var(--dim);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s;z-index:40}
+.scrim.open{opacity:1;visibility:visible;transition:opacity .3s}
+#sheet{position:absolute;left:30px;right:30px;top:0;max-height:568px;overflow:auto;transform:translateY(-105%);background:#fff;border-radius:0 0 14px 14px;padding:26px 36px 26px;z-index:41;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+#sheet.open{transform:none}
+body.editing #sheet{top:44px;max-height:524px}  /* 편집 모드 안내 띠가 [닫기]를 가리지 않게 */
+#sheet h2{font-size:27.6px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#sheet h2 i{display:block;width:6px;height:23px;background:var(--red)}
+#sheet .sst{font-size:21.6px;color:var(--sub);margin-bottom:16px;line-height:1.5}
+#sheet .close{position:absolute;right:20px;top:18px;font:inherit;font-size:19.2px;border:1.5px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+.row{display:grid;grid-template-columns:40px 1fr 200px;gap:14px;align-items:start;padding:12px;border-top:1.5px solid var(--line);cursor:pointer;font-size:22.8px;line-height:1.55;border-radius:6px}
+.row:hover{background:var(--bg)}
+.row .rj{font-size:20.4px;color:var(--sub);text-align:right}.row .rj b{color:var(--ink)}
+.row.ans{background:var(--soft)}.row.ans .rj b{color:var(--red)}
+.row .rx{font-size:21.6px;color:var(--sub);grid-column:2/4;margin-top:-4px}
+.tl{display:flex;gap:10px;margin:10px 0 18px}
+.ti{flex:1;border:1.5px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+#sheet.open .ti{opacity:1;transform:none}
+.ti b{color:var(--ink)!important;font-size:21.6px}
+.ti p{font-size:21px;line-height:1.55;color:var(--sub);margin:6px 0 10px}
+.ti em{margin-top:auto;font-style:normal;font-size:18px;font-weight:700;color:var(--sub);background:var(--bg);border-radius:4px;padding:2px 8px;align-self:flex-start}
+.ti.hot{border-color:var(--red);background:var(--soft)}.ti.hot em{background:var(--red);color:#fff}
+.dnote{font-size:22.2px;line-height:1.7;background:var(--bg);border-radius:8px;padding:14px 18px;margin-top:6px}
+.pt{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:21.6px;line-height:1.55}
+.pt th{text-align:left;font-size:19.2px;color:var(--sub);padding:8px 12px;border-bottom:2px solid var(--ink)}
+.pt td{padding:12px;border-bottom:1.5px solid var(--line);vertical-align:top}
+.pt td:first-child{font-weight:600;width:38%}.pt td:last-child{width:16%;font-weight:700}
+.pt tr.hot td{background:var(--soft)}
+.bg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:10px 0 16px}
+.bg3>div{border:1.5px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column}
+.bg3 h6{font-size:21.6px;margin-bottom:8px}.bg3 p{font-size:20.4px;line-height:1.6;color:var(--sub)}
+.bg3 span{margin-top:auto;padding-top:10px;font-weight:700;font-size:20.4px}
+.bg3>.hot{border-color:var(--red);background:var(--soft)}
+.wd{display:grid;grid-template-columns:230px 1fr;gap:14px;padding:11px 10px;border-top:1.5px solid var(--line);font-size:22.8px;line-height:1.55}
+.wd b{font-weight:700}.wd span{color:var(--sub)}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:35;overflow:auto;padding:36px 48px 60px;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+#ov.open{opacity:1;visibility:visible;transition:opacity .25s}
+#ov h3{font-size:19px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+#ov h3 i{display:block;width:6px;height:20px;background:var(--red)}
+#ov .g{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#ov .t{background:#fff;border-radius:6px;padding:14px 16px;font-size:16px;line-height:1.5;cursor:pointer;border:2px solid transparent;color:var(--sub);min-height:90px}
+#ov .t b{display:block;font-size:19px;color:var(--ink);margin-bottom:4px}
+#ov .t.a b{color:var(--red)}#ov .t:hover{border-color:var(--line)}#ov .t.cur{border-color:var(--red)}
+#ov .top{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--sub)}
+#ov .top strong{font-size:22px;color:var(--ink)}
+body.editing [data-e]{outline:1.5px dashed rgba(210,73,28,.55);outline-offset:3px;border-radius:2px;cursor:text}
+body.editing [data-e]:focus{outline:2px solid var(--red);background:rgba(210,73,28,.04)}
+body.editing .step{opacity:1;transform:none}body.editing .hl{background-size:100% 100%}
+#ebanner{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;font-size:16px;font-weight:600;text-align:center;padding:9px;z-index:50;transform:translateY(-100%);transition:transform .25s}
+body.editing #ebanner{transform:none}
+#toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-150%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;font-size:19.2px;z-index:60;transition:transform .3s;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.ps b{color:var(--red);font-weight:700}
+.hl.ping{outline:2px solid var(--red);outline-offset:1px;border-radius:2px}
+.pills{position:absolute;right:40px;top:30px;display:flex;gap:6px;z-index:2}
+.pills span{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--sub);background:#fff}
+.pills span.on{border-color:var(--red);background:var(--red);color:#fff}
+.atext{position:absolute;left:40px;top:326px;translate:0 -50%;width:760px;padding:20px 28px}
+.atext .ps{font-size:24px;line-height:1.76}
+.atext.small .ps{font-size:22.8px;line-height:1.72}
+.atext .ps+.ps{margin-top:6px}
+.atext .poemb{margin-top:12px;padding:10px 0 2px 16px;border-left:3px solid var(--line)}
+.atext .poemb .lbl{margin-bottom:4px}
+.atext .poemb .ps{margin:0}
+.notes{position:absolute;left:822px;top:326px;translate:0 -50%;width:418px;list-style:none;display:flex;flex-direction:column;gap:10px}
+.note{display:flex;gap:11px;background:#fff;border-radius:6px;padding:11px 14px;font-size:21.6px;line-height:1.5;border-left:5px solid var(--line);transition:opacity .35s,transform .35s,border-color .3s}
+.note.now{border-left-color:var(--red)}
+.note .nb{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:16.8px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.note.now .nb{background:var(--red)}
+.note b{color:var(--red);font-weight:700}
+.note .chips{display:inline-flex;gap:5px;margin-left:6px;vertical-align:1px}
+.note .chip{font-size:16.8px;padding:1px 8px}
+.notes .deepbtn{position:relative;margin-top:4px;align-self:flex-start}
+.gcards{position:absolute;left:40px;top:326px;translate:0 -50%;width:700px;display:flex;flex-direction:column;gap:12px}
+.gc{background:#fff;border-radius:8px;padding:16px 20px;display:grid;grid-template-columns:70px 1fr;gap:12px;font-size:22.8px;line-height:1.6;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(60,50,30,.06)}
+.gc b{color:var(--red);font-weight:700}
+.gpeople{position:absolute;left:770px;top:326px;translate:0 -50%;width:470px;display:flex;flex-direction:column;gap:12px}
+.gp{background:#fff;border-radius:8px;padding:14px 18px;border-top:4px solid var(--ink);font-size:21.6px;line-height:1.55;color:var(--sub)}
+.gp h5{font-size:24px;color:var(--ink);margin-bottom:4px}
+.gp:nth-child(3){border-top-color:var(--red)}
+.gpeople .deepbtn{position:relative;align-self:flex-start;margin-top:4px}
+.gpeople .rel{font-size:20.4px;color:var(--sub);line-height:1.6;padding:4px 2px}
+#hlbar{position:fixed;z-index:70;display:flex;gap:2px;background:var(--ink);border-radius:8px;padding:4px;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#hlbar.show{opacity:1;pointer-events:auto;transform:none}
+#hlbar button{font:inherit;font-size:15px;font-weight:600;color:#fff;background:none;border:0;border-radius:6px;padding:7px 11px;cursor:pointer;white-space:nowrap}
+#hlbar button:hover{background:rgba(255,255,255,.14)}
+/* 파일 저장: 수업용(편집 가능) / 배포용(편집 잠김) */
+#savemenu{position:fixed;z-index:70;display:flex;flex-direction:column;gap:2px;background:var(--ink);border-radius:10px;padding:5px;opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .15s,transform .15s;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#savemenu.show{opacity:1;pointer-events:auto;transform:none}
+#savemenu button{font:inherit;color:#fff;background:none;border:0;border-radius:6px;padding:9px 14px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px}
+#savemenu button:hover{background:rgba(255,255,255,.14)}
+#savemenu b{font-size:15px;font-weight:600}#savemenu small{font-size:13px;color:rgba(255,255,255,.6)}
+body.locked #bEdit,body.locked #bSave,body.locked .esep{display:none}
+/* 제작자 표시: 창 오른쪽 아래 구석(무대 밖 여백), 작고 흐리게. 수업 내용이 아니므로 '아래 4cm' 규칙의 예외 */
+/* 끝 표시(2026-11-08): 그 장의 단계가 다 나오면 오른쪽 아래 구석에 붉은 화살표(글자 없음). 배포용(locked)에는 없음 */
+#endcue{position:fixed;right:18px;bottom:30px;z-index:26;width:34px;height:22px;opacity:0;pointer-events:none;transition:opacity .3s}
+#endcue::before{content:"";position:absolute;left:0;top:8px;width:20px;height:6px;border-radius:3px;background:var(--red)}
+#endcue::after{content:"";position:absolute;right:0;top:0;border:11px solid transparent;border-left:15px solid var(--red);border-right:0}
+#endcue.on{opacity:.9;animation:cueblink .5s ease 2}
+@keyframes cueblink{50%{opacity:.15}}
+.locked #endcue{display:none}
+#credit{position:fixed;right:14px;bottom:8px;z-index:25;font-size:12px;letter-spacing:.02em;color:#8B8478;opacity:.7;pointer-events:none;user-select:none;text-shadow:0 0 3px rgba(247,244,238,.5)}
+#credit.dk{color:rgba(255,255,255,.55);text-shadow:0 0 3px rgba(0,0,0,.6)}
+#hlbar .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+
+/* ===== 영어판(2026-11-10) ===== */
+/* 지문 분석: 왼쪽 삽화, 오른쪽 지문 */
+.sgbg{position:absolute;left:24px;top:158px;width:500px;height:333px;object-fit:cover;border-radius:12px;-webkit-mask-image:linear-gradient(to right,#000 72%,transparent);mask-image:linear-gradient(to right,#000 72%,transparent)}
+.seg.book.hasbg .bookwrap{left:530px;right:14px}
+/* 지문 장 도구 단추: 해석 · 끊어 읽기 */
+.tools{position:absolute;left:40px;top:72px;display:flex;gap:8px;z-index:5}
+.tbtn{font:inherit;font-size:18px;font-weight:700;color:var(--sub);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
+.tbtn:hover{border-color:var(--red);color:var(--red)}
+body.cuts .tbtn[data-cut]{background:var(--red);border-color:var(--red);color:#fff}
+/* 끊어 읽기: 낱말 사이 빈칸에 붉은 빗금. 끄면 안 보임 */
+.cut{position:relative}
+.cut::after{content:"";position:absolute;left:50%;top:.12em;height:1.05em;border-left:2.5px solid var(--red);transform:translateX(-50%) skewX(-18deg);display:none;pointer-events:none}
+.cut.end::after{left:.3em}
+body.cuts .cut::after{display:block}
+body.cuts .cut:not(.end){padding:0 .14em}
+body.editing.cuts .bookcard .lt{cursor:text}
+/* 해석 창 */
+#sheet .trx p{font-size:24px;line-height:1.75;margin:10px 0}
+#sheet .trloc{font-size:19px;color:var(--sub);margin:-2px 0 10px}
+/* 43번 순서 맞추기 */
+.ordq .obtns{position:absolute;right:40px;top:22px;display:flex;gap:8px;z-index:5}
+.ordq .obtns button{font:inherit;font-size:18px;font-weight:700;color:var(--sub);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
+.ordq .obtns button:hover{border-color:var(--red);color:var(--red)}
+.ordq .orow{position:absolute;left:24px;right:24px;display:flex;align-items:stretch;gap:0}
+.ordq .opool{top:76px;justify-content:center;gap:26px}
+.ordq .ochain{top:306px}
+.ordq .olab{position:absolute;left:24px;font-size:18px;font-weight:700;color:var(--sub)}
+.ocard,.oslot,.oph{width:286px;height:222px;flex:none;border-radius:12px}
+.ocard{background:#fff;border:2px solid var(--line);padding:10px 14px;font-size:21px;line-height:1.4;color:var(--ink);cursor:grab;user-select:none;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.06);touch-action:none}
+.ocard.fixed{cursor:default;background:#FBF8F2}
+.ocard.drag{cursor:grabbing;z-index:30;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:none}
+.ocard b.ol{display:inline-block;font-size:18px;color:#fff;background:var(--ink);border-radius:6px;padding:0 8px;margin-bottom:4px}
+.ocard.fixed b.ol{background:var(--sub)}
+.ocard .of,.ocard .oe{display:block}
+.ocard .od{display:block;color:var(--sub);line-height:1;margin:2px 0}
+.ocard .lk{border-radius:3px;transition:background .3s}
+.ocard .lk.on{background:var(--hl)}
+.oslot{border:2px dashed #C9BFB2;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;position:relative}
+.oslot:empty::before{content:"여기에 놓기";font-size:18px;color:#8A8F99}
+.oslot>.ocard{position:absolute;left:-2px;top:-2px}
+.oph{border:2px dashed #DCD5CB}
+.oj{width:26px;flex:none;position:relative}
+.oj::before{content:"→";position:absolute;left:0;right:0;top:86px;text-align:center;font-size:26px;font-weight:700;color:#B8AEA2;font-style:normal}
+.oj.ok::before{color:var(--red)}
+.oj.bad::before{content:"✕";color:var(--red)}
+.ocard.shake{animation:oshake .45s}
+@keyframes oshake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.ordq .ohint{position:absolute;left:40px;right:40px;top:535px;text-align:center;font-size:22px;font-weight:700;color:var(--red);min-height:30px}
+.ordq .ohint.good{color:var(--ink)}
+.ordq .ohint.good b{color:var(--red)}
+/* 주요 표현 표: 왼쪽 지문 표현(영어), 오른쪽 구조·뜻 */
+.ctab.expr td.en{width:56%;text-align:left;font-size:22.8px;line-height:1.45;background:#FBF8F2;font-weight:400}
+.ctab.expr td.en b{color:var(--red)}
+.ctab.expr td.ko{font-size:22.8px;line-height:1.45}
+</style>
+</head>
+<body class="ui">
+<div id="viewport"><div id="stage"><div id="deck"></div><div id="prog"></div><div class="scrim" id="scrim"></div><div id="sheet" role="dialog"></div></div></div>
+<div id="ebanner">편집 모드 — 글자를 클릭해 고치고, 드래그하면 형광펜 도구가 나타납니다 · 끝나면 E 키 또는 [편집 끝]</div>
+<div id="ov"></div>
+<div id="toast"></div>
+<div id="hlbar"><button data-a="hl"><span class="sw" style="background:#E8DBC2"></span>형광펜</button><button data-a="unhl">형광펜 지우기</button><button data-a="red"><span class="sw" style="background:#D2491C"></span>빨간 강조</button><button data-a="unred">강조 지우기</button><button data-a="ann">＋ 주석 달기</button><button data-a="unann">주석 지우기</button></div>
+<div id="bar">
+  <button id="bPrev" title="이전 (←)">◀</button><span class="ctr" id="ct"></span><button id="bNext" title="다음 (→, 클릭, 엔터)">▶</button>
+  <span class="sep"></span>
+  <button id="bOv" title="목록 (G)">목록</button><button id="bSheet" title="선지 정리 (S)">선지 정리</button><button id="bDeep" title="깊이 보기 (D)">깊이 보기</button><button id="bWords" title="어휘 (W)">어휘</button><button id="bBuild" title="단계별 등장 (B)">단계 등장</button>
+  <span class="sep esep"></span>
+  <button id="bEdit" title="편집 모드 (E)">편집</button><button id="bSave" title="수업용·배포용 파일 저장 (Ctrl+S는 수업용)">파일 저장</button><button id="bFs" title="전체화면 (F)">전체화면</button>
+</div>
+<div id="savemenu"><button data-v="0"><b>수업용 저장</b><small>편집·주석 달기 그대로</small></button><button data-v="1"><b>배포용 저장</b><small>지금 모습 그대로, 편집 잠김</small></button></div>
+<div id="credit"></div><div id="endcue"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script id="edits" type="application/json">{}</script>
+<script id="lock" type="application/json">false</script>
+<script>
+(function(){
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const ALL=JSON.parse(document.getElementById('data').textContent);
+// 같은 그림은 파일에 한 번만 들어 있다(ALL._img). '@img:경로' 자리를 실제 그림으로 되돌린다
+(function fill(o){for(const k in o){const v=o[k];if(typeof v==='string'&&v.startsWith('@img:'))o[k]=(ALL._img||{})[v.slice(5)]||v;else if(v&&typeof v==='object')fill(v)}})(ALL);
+const D=ALL.slides||[],FLOW=ALL.flow||[],DEEP=ALL.deep||{},WORDS=ALL.words||[],META=ALL.meta||{},GUIDE=ALL.guide||null,SEGS=ALL.segs||[];
+const STORY=ALL.story&&ALL.story.panels&&ALL.story.panels.length?ALL.story:null,PEOPLE=ALL.people||null,CARDS=ALL.cards||{},READ=ALL.reading||null,CONC=ALL.concepts||{},HANJA=ALL.hanja||{},TRAILER=META.trailer||null;
+// 교재 줄(지문 분석의 book)에서 글이 시작되는 쪽·줄 찾기. 꾸밈 기호·띄어쓰기·문장 부호는 빼고 비교
+const BOOKFLAT=(()=>{const seen=new Set(),ch=[],at=[];const norm=t=>t.replace(/\[\[|\]\]|\*|\{\d!?\||[{}_¦]/g,'').replace(/[\s“”"‘’'…·.,!?~\-]/g,'');
+  SEGS.forEach(g=>(g.book||[]).forEach(r=>{const key=r[0]+':'+r[1];if(seen.has(key))return;seen.add(key);for(const c of norm(r[3])){ch.push(c);at.push(r)}}));
+  return {s:ch.join(''),at,norm}})();
+function bookIdx(p){if(!BOOKFLAT.s)return -1;const t=BOOKFLAT.norm(p);
+  for(const len of [16,10,6]){if(t.length<len&&len>6)continue;const k=BOOKFLAT.s.indexOf(t.slice(0,len));if(k>=0)return k}return -1}
+// 영어판: 쪽 자리에 단락 이름((A)~(D))이 오면 '(A) 3째 줄'
+const PG=p=>typeof p==='string'?p+' ':p+'쪽 ';
+const bookLoc=k=>{const r=BOOKFLAT.at[k];return PG(r[0])+r[1]+'째 줄'};
+// 영어판: '(A) 7째 줄'은 이미 괄호가 있으므로 대괄호를 씌우지 않음
+const BR=t=>/^\(/.test(t)?t:'['+t+']';
+function bookAt(p){const k=bookIdx(p);return k<0?'':bookLoc(k)}
+// 단락이 끝나는 자리(교재 글자 위치). '…'로 줄인 단락은 마지막 조각으로 찾는다. 못 찾으면 -1
+function bookEnd(p){const parts=p.split(/…|\.\.\./).map(BOOKFLAT.norm).filter(Boolean),t=parts[parts.length-1]||'';
+  const k=t?BOOKFLAT.s.indexOf(t):-1;return k<0?-1:k+t.length-1}
+// 1차: 슬라이드 순서를 한 목록(L)으로 정한다. 번호가 정해져야 표지 메뉴·칩이 그 장을 가리킬 수 있다.
+const L=[];const add=(kind,o)=>{L.push(Object.assign({kind},o||{}));return L.length-1};
+add('cover');
+const FLOW_PARTS=FLOW.some(f=>Array.isArray(f[1]))&&FLOW.length>4?[FLOW.map((f,i)=>i).slice(0,Math.ceil(FLOW.length/2)),FLOW.map((f,i)=>i).slice(Math.ceil(FLOW.length/2))]:[FLOW.map((f,i)=>i)];
+const STRU=ALL.structure||null;
+const GI=GUIDE?add('guide'):-1,RI=READ?add('reading'):-1,PI=PEOPLE?add('people'):-1,STI=STORY?add('story'):-1,SRI=STRU?add('structure'):-1,FI=FLOW.length?add('flow',{part:0}):-1;
+if(FI>=0)for(let p=1;p<FLOW_PARTS.length;p++)add('flow',{part:p});
+const A0=L.length;
+// 장면 그림(img)이 있는 지문은 분석 앞에 장면 슬라이드, concept가 있으면 분석 뒤에 개념 정리 슬라이드
+const SNO=[],SPART=[];let _sn=0;SEGS.forEach((g,k)=>{if(!g.cont)_sn++;SNO.push(_sn);SPART.push(g.cont?SPART[k-1]+1:1)});
+const NSC=_sn,SPARTS=SEGS.map((g,k)=>SNO.filter(x=>x===SNO[k]).length);
+const SCNI=[],SEGI=[];SEGS.forEach((g,k)=>{SCNI.push(g.img&&!g.cont?add('scene',{g,k}):-1);SEGI.push(add('seg',{g,k}));if(g.concept&&CONC[g.concept])add('concept',{c:CONC[g.concept],no:SNO[k]})});
+const SEG0=k=>SCNI[k]>=0?SCNI[k]:SEGI[k];
+// 영어판: 43번 순서 맞추기 장은 선지 해설 바로 앞, 주요 표현(concepts)은 선지 해설 뒤
+const ORD=ALL.order||null,ORI=ORD?add('order'):-1;
+const OFF=L.length;D.forEach((d,i)=>add('q',{d,i}));
+const CORD=(ALL.concept_order||[]).filter(k=>CONC[k]),CI=CORD.map((key,i)=>add('concept',{c:CONC[key],no:i+1,tot:CORD.length}));
+const LS=(META.key||'html-deck')+'-edits';
+let EDITS=JSON.parse(document.getElementById('edits').textContent||'{}');
+// 배포용 파일(lock=true): 편집·저장이 없고, 받는 사람 브라우저에 남은 수정도 쓰지 않아 늘 저장한 그대로 보인다
+const LOCK=JSON.parse(document.getElementById('lock').textContent||'false')===true;
+if(LOCK)document.body.classList.add('locked');
+// 브라우저에 기억한 수정 기록은 '몇 번째 장'으로 저장되므로, 장 구성이 같은 판에서만 쓴다(2026-11-09: 장을 끼워 넣자 기록이 한 장씩 어긋나 지문이 겹친 문제).
+// 구성이 다른 판의 기록은 쓰지 않는다. 파일 안에 함께 저장된 수정(수업용 저장)은 그 파일의 구성과 같으므로 그대로 쓴다
+const SIG=(()=>{const t=L.map(x=>x.kind+':'+(x.g?x.g.title:'')+(x.d?x.d.q+x.d.n:'')+(x.c?x.c.title:'')).join('|');let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 's'+(h>>>0).toString(36)})();
+if(EDITS.__sig&&EDITS.__sig!==SIG){for(const k in EDITS)delete EDITS[k]}
+if(!LOCK)try{const st=JSON.parse(localStorage.getItem(LS)||'{}');if(st.__sig===SIG)Object.assign(EDITS,st);else if(Object.keys(st).length)setTimeout(()=>{try{toast('예전 판에서 고친 기록은 이 파일과 장 구성이 달라 쓰지 않았습니다')}catch(e){}},1800)}catch(e){}
+EDITS.__sig=SIG;
+document.getElementById('credit').textContent=META.credit||'';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const NUM='①②③④⑤';
+const circ=h=>h.replace(/[①-⑤]/g,c=>'<span class="cn">'+(NUM.indexOf(c)+1)+'</span>');
+function mk(s,hlStep){let h=esc(s);
+  h=h.replace(/\[\[(.+?)\]\]/g,'<span class="boxed">$1</span>').replace(/_(.+?)_/g,'<u>$1</u>').replace(/\*(.+?)\*/g,'<b>$1</b>');
+  h=h.replace(/\{(\d)(!?)\|(.+?)\}/g,(m,k,a,x)=>'<span class="hl act" data-s="'+k+'" data-k="'+k+'"'+(a?' data-a="1"':'')+'>'+x+'</span>');
+  h=h.replace(/\{(.+?)\}/g,'<span class="hl act" data-s="'+(hlStep||1)+'">$1</span>');
+  // 끊어 읽기(영어판): book.json의 ¦ = 낱말 사이 빈칸(줄 끝이면 줄바꿈 자리)
+  h=h.replace(/¦$/,'<span class="cut end"></span>').replace(/¦/g,'<span class="cut"> </span>');return h}
+// 빈칸: ((낱말)) 또는 ((낱말|한자카드)) → 괄호만 보이다가 클릭(단계)마다 위에서부터 하나씩 나타남
+function bl(s,ctr){return circ(esc(s)).replace(/\(\((.+?)(?:\|(.+?))?\)\)/g,(m,w,key)=>{ctr.n++;
+  return '<span class="blank'+(key?' hj':'')+'" data-s="'+ctr.n+'"'+(key?' data-hanja="'+key+'"':'')+'><span class="bx">'+w+'</span>'+(key?'<i class="rib"></i>':'')+'</span>'})}
+const bmk=(h,cs)=>{(cs||[]).forEach(([w,k])=>{const i=h.indexOf(w);if(i<0)return;let j=i+w.length;while(j<h.length&&!/[\s,.<]/.test(h[j]))j++;
+  h=h.slice(0,j)+'<i class="bm" data-card="'+k+'"></i>'+h.slice(j)});return h};
+const plain=s=>s.replace(/\{\d\|/g,'').replace(/\[\[|\]\]|[_*{}]/g,'');
+const judge=d=>{if(d.v)return d.v;const neg=/않은|않는/.test(d.stem);return d.ans?['정답',neg?'적절하지 않음':'적절함']:['오답',neg?'적절함':'적절하지 않음']};
+const QS=[...new Set(D.map(d=>d.q))];
+const FIRST={};D.forEach((d,i)=>{if(FIRST[d.q]==null)FIRST[d.q]=i+OFF});
+const chip=(q,c)=>'<button class="chip" data-go="'+(FIRST[q]+NUM.indexOf(c))+'">'+q+'번 <span class="cn" style="width:24px;height:24px;font-size:16px;margin:0 0 0 2px;vertical-align:-3px;border-width:1.5px">'+(NUM.indexOf(c)+1)+'</span></button>';
+const head=(t,em,ed)=>'<div class="fhd"><i></i><span>'+t+'</span>'+(em!=null?'<em'+(ed?' data-e="'+ed+'"':'')+'>'+esc(em)+'</em>':'')+'</div>';
+const pillsOf=no=>'<div class="pills">'+Array.from({length:NSC},(x,k)=>'<span class="'+(k+1===no?'on':'')+'">'+(k+1)+'</span>').join('')+'</div>';
+const DEEPAT={};D.forEach((d,i)=>{if(d.deep===true)DEEPAT[d.q]=i});D.forEach((d,i)=>{if(DEEPAT[d.q]==null&&d.ans)DEEPAT[d.q]=i});
+
+function strBody(S,ctr){const C=S.cols||[],R=S.rows||['인물의 눈','실제'],f=t=>ctr?bl(t||'',ctr):esc(t||'');
+  return '<div class="stru">'+'<div class="rlab a">'+esc(R[0])+'</div><div class="rlab b">'+esc(R[1])+'</div>'+
+   '<div class="cols">'+C.map(c=>{const t=c.top||{};return '<div class="sa"><span class="era">'+esc(c.tag||'')+'</span><div class="key">'+f(t.key)+'</div><div class="ln1">'+f(t.line)+'</div>'+
+     (t.quote?'<div class="qt">“'+esc(t.quote)+'”</div>':'')+'</div>'}).join('')+
+   C.map(c=>{const b=c.bot||{};return '<div class="sb"><div class="key">'+f(b.key)+'</div><div class="ln1">'+f(b.line)+'</div></div>'}).join('')+'</div>'+
+   '<svg class="crk on" viewBox="0 0 1000 26" preserveAspectRatio="none"><path d="M0 13 L70 6 L120 18 L190 9 L240 20 L320 7 L380 17 L450 4 L520 19 L585 8 L650 21 L720 6 L790 17 L850 5 L920 18 L1000 10"/></svg></div>'}
+// 2차: 목록 순서대로 그린다
+const R={
+cover(x,n){const menu=[[GI,'길잡이'],[RI,'읽는 법'],[PI,'등장인물'],[STI,'줄거리'],[SRI,'작품 구조'],[FI,'지문 흐름'],[SEGS.length?A0:-1,'지문 분석'],[ORI,'순서 맞추기'],[CI.length?CI[0]:-1,'주요 표현']].filter(m=>m[0]>=0);
+  return '<section class="slide cover'+(TRAILER&&TRAILER.key?' hasart':'')+'" data-t="표지">'+(TRAILER&&TRAILER.key?'<img class="cvart" src="'+TRAILER.key+'" alt="">':'')+
+   // 도장: 두 줄(오른쪽 줄부터 위→아래). 6자면 3자씩, 4자면 2자씩
+   (META.seal?'<div class="seal"'+([...META.seal].length===6?'':' style="grid-template-rows:repeat('+Math.ceil([...META.seal].length/2)+',1fr);height:'+(Math.ceil([...META.seal].length/2)*48+12)+'px"')+'>'+[...META.seal].map(c=>'<span>'+c+'</span>').join('')+'</div>':'')+
+   '<div class="cvtext"><div class="kick"><i></i><span data-e="c:kick">'+esc(META.kick||'')+'</span></div><h1 data-e="c:title">「'+esc(META.title)+'」</h1><div class="by" data-e="c:by">'+esc(META.by||META.author||'')+'</div>'+
+   '<div class="cvmenu"><div class="cvrow"><b>지문</b>'+menu.map(m=>'<button class="cvl" data-go="'+m[0]+'">'+m[1]+'</button>').join('<span class="dot">·</span>')+'</div>'+
+   '<div class="cvrow"><b>문제</b>'+QS.map(q=>'<button class="cvq" data-go="'+FIRST[q]+'">'+q+'</button>').join('')+'</div></div></div>'+
+   (TRAILER&&TRAILER.shots?'<div class="trailer">'+TRAILER.shots.map((s,k)=>'<div class="tshot" style="--d:'+(0.8+k*2.4)+'s"><img src="'+s[0]+'" alt=""><p>'+esc(s[1])+'</p></div>').join('')+'</div>':'')+'</section>'},
+// 읽는 법(2026-11-09): 작품을 읽는 열쇠 카드(2×2). 클릭마다 카드가 하나씩. reading = {sub, keys:[{title, q, ex, how}]}(how는 HTML: 책갈피 가능)
+reading(x,n){const K=READ.keys||[];return '<section class="slide" data-t="읽는 법">'+head('읽는 법',READ.sub||'','rd:sub')+'<div class="rdg">'+
+   K.map((k,i)=>'<div class="rdk step" data-s="'+(i+1)+'"><h4><i>'+(i+1)+'</i><span data-e="rd:t'+i+'">'+esc(k.title)+'</span></h4><div class="q" data-e="rd:q'+i+'">'+esc(k.q)+'</div>'+
+     '<div class="ex" data-e="rd:x'+i+'">'+esc(k.ex)+'</div><div class="how" data-e="rd:h'+i+'">→ '+k.how+'</div></div>').join('')+'</div></section>'},
+guide(x,n){const ctr={n:0};
+  if(GUIDE.rows)return '<section class="slide" data-t="지문 길잡이">'+head('지문 길잡이','「'+(META.title||'')+'」 한눈에 보기')+
+   '<div class="gwrap"><table class="gtab">'+GUIDE.rows.map((r,i)=>'<tr><th>'+esc(r[0])+'</th><td>'+[].concat(r[1]).map(t=>'<div>'+bl(t,ctr)+'</div>').join('')+'</td></tr>').join('')+'</table></div></section>';
+  return '<section class="slide" data-t="지문 길잡이">'+head('지문 길잡이','「'+(META.title||'')+'」 한눈에 보기')+'<div class="gcards">'+
+   GUIDE.cards.map((c,i)=>'<div class="gc step" data-s="'+(i+1)+'"><b>'+esc(c[0])+'</b><div data-e="g:c'+i+'">'+esc(c[1]).replace(/ \/ /g,'<br>')+'</div></div>').join('')+
+   '</div><div class="gpeople step" data-s="5"><div class="rel">등장인물</div>'+(GUIDE.people||[]).map((p,i)=>'<div class="gp"><h5>'+esc(p[0])+'</h5><div data-e="g:p'+i+'">'+esc(p[1])+'</div></div>').join('')+
+   (DEEP.prev?'<button class="deepbtn" data-deep="prev">앞부분 줄거리</button>':'')+'</div></section>'},
+people(x,n){return '<section class="slide" data-t="등장인물">'+head('등장인물',null)+
+   (PEOPLE.minor||[]).map((p,i)=>'<div class="pminor"><b>'+esc(p[0])+'</b><span data-e="pp:m'+i+'">'+esc(p[1])+'</span></div>').join('')+
+   // 인물이 셋 이상이면 한 줄에 나란히(칸 수 = 인물 수). p.tag = 인물 위의 작은 갈래 표시(예: 부정적 인물), p.hot = 붉은 표시
+   '<div class="pmain'+(PEOPLE.main.length>2?' many':'')+'" style="grid-template-columns:repeat('+PEOPLE.main.length+',1fr)">'+PEOPLE.main.map((p,i)=>'<div class="pc">'+(p.tag?'<span class="ptag'+(p.hot?' hot':'')+'">'+esc(p.tag)+'</span>':'')+'<h5><i></i>'+esc(p.name)+'</h5><p data-e="pp:'+i+'">'+esc(p.text)+'</p>'+(p.img?'<img src="'+p.img+'" alt="">':'')+'</div>').join('')+'</div></section>'},
+story(x,n){const P=STORY.panels;
+  return '<section class="slide" data-t="전체 줄거리">'+head('전체 줄거리',STORY.sub||'','st:sub')+
+   '<div class="fdots">'+P.map((p,k)=>'<span>'+(k+1)+'</span>').join('')+'</div>'+
+   '<div class="fcaps">'+P.map((p,k)=>'<div class="fc"><span class="tag'+(p.in?' in':'')+'">'+esc(p.tag||'')+'</span><span data-e="st:'+k+'">'+esc(p.text)+'</span></div>').join('')+'</div>'+
+   '<div class="film"><div class="ftrack">'+P.map(p=>'<div class="fcut"><img src="'+p.img+'" alt=""></div>').join('')+'</div></div>'+
+   P.slice(1).map((p,k)=>'<i data-s="'+(k+1)+'" hidden></i>').join('')+'</section>'},
+// 작품 구조(type "irony"): 윗줄(인물의 눈) ↔ 아랫줄(실제)을 한 번에 보여 준다(클릭 단계·쪽수·'이번 지문' 없음).
+// 주요 표현(concepts의 type "structure")로 쓰면 ((낱말)) 빈칸이 클릭마다 위에서부터 하나씩 열린다(2026-11-08 「태평천하」)
+structure(x,n){return '<section class="slide" data-t="작품 구조">'+head('작품 구조',STRU.sub||'','sr:sub')+strBody(STRU,null)+'</section>'},
+// 카드 글이 문장 목록이면(장면 설명과 같은 문장) 4장씩 두 장(2×2)으로 나눠 보여 준다
+flow(x,n){const part=x.part,tot=FLOW_PARTS.length,ids=FLOW_PARTS[part];
+  return '<section class="slide" data-t="지문 흐름'+(tot>1?' '+(part+1):'')+'">'+head('지문 흐름'+(tot>1?' ('+(part+1)+'/'+tot+')':''),ALL.flow_sub||'지문이 흘러가는 순서')+'<div class="fgrid'+(tot>1?' two':'')+'">'+
+   ids.map(i=>{const f=FLOW[i];return '<div class="fn"><div class="no">'+(i+1)+'</div><h5 data-e="f:'+i+'h">'+esc(f[0])+'</h5><p data-e="f:'+i+'p">'+(Array.isArray(f[1])?f[1].map(esc).join('<br>'):esc(f[1]))+'</p>'+(f[2]&&f[2].length?'<div class="chips">'+f[2].map(c=>chip(c[0],c[1])).join('')+'</div>':'')+'</div>'}).join('')+
+   '</div></section>'},
+// 장면 그림 장: 처음엔 그림과 제목만, 클릭마다 장면 설명이 한 문장씩 위쪽 흐림 띠에 나타남(설명이 문장 목록일 때)
+scene(x,n){const g=x.g,no=SNO[x.k],L=Array.isArray(g.scene)?g.scene:(g.scene?[g.scene]:[]),multi=Array.isArray(g.scene);
+  return '<section class="slide scene" data-t="장면 '+no+'"><img class="scimg" src="'+g.img+'" alt="">'+pillsOf(no)+
+   '<div class="scband'+(multi?' lines':'')+'"><div class="scno"><i></i>장면 '+no+'</div><h2 data-e="'+n+':t">'+esc(g.title)+'</h2>'+
+   L.map((t,j)=>'<p class="scp'+(multi?' step':'')+'"'+(multi?' data-s="'+(j+1)+'"':'')+' data-e="'+n+':p'+(multi?j:'')+'">'+esc(t)+'</p>').join('')+'</div></section>'},
+seg(x,n){const g=x.g,k=x.k,no=SNO[k];
+  if(g.book){const B=g.book,a=B[0],z=B[B.length-1],part=SPARTS[k]>1?' ('+SPART[k]+'/'+SPARTS[k]+')':'';
+    const cap=[].concat(g.scene||(g.cont&&SEGS[k-1]&&SEGS[k-1].scene)||'').join(' ');
+    const rng=a[0]===z[0]?PG(a[0])+(a[1]===z[1]?a[1]:a[1]+'~'+z[1])+'째 줄':PG(a[0])+a[1]+'째 줄 ~ '+PG(z[0])+z[1]+'째 줄';
+    let body='',inV=false;const nk=g.notes.length+(g.poem_note?1:0);
+    // 소설 지문의 [A]·[B] 범위(book.json brackets → g.brk = [[이름, 시작 행, 끝 행]]): 교재처럼 왼쪽 괄호 + 이름
+    const BRK=g.brk||[];
+    B.forEach((r,i)=>{const v=r[2]==='v';if(v&&!inV)body+='<div class="poemgrp">';if(!v&&inV)body+='<span class="plbl">[A]</span></div>';inV=v;
+      BRK.forEach(b=>{if(b[1]===i)body+='<div class="prsgrp"><span class="blbl">'+esc(b[0])+'</span>'});
+      body+='<div class="ln c-'+r[2]+(r[4]?' jf':'')+'" data-p="'+r[0]+'" data-n="'+r[1]+'"><span class="lno">'+(r[1]%5===0?r[1]:'')+'</span><span class="lt">'+mk(r[3])+'</span></div>';
+      BRK.forEach(b=>{if(b[2]===i)body+='</div>'})});
+    if(inV)body+='<span class="plbl">[A]</span></div>';
+    // 삽입시 전체에 다는 주석(형광 없음)은 시 아래에, 장면 정리는 마지막 클릭에 지문 아래
+    if(g.poem_note)body+='<div class="ann pnote step" data-s="'+(g.notes.length+1)+'"><span class="at">'+g.poem_note+'</span></div>';
+    // 영어판: 장면 그림은 지문 왼쪽에(이어지는 장은 앞 장 그림). 해석·끊어 읽기 단추
+    let bg=g.bg;for(let j=k;!bg&&j>0&&SEGS[j].cont;j--)bg=SEGS[j-1].bg;
+    return '<section class="slide seg book'+(bg?' hasbg':'')+'" data-t="지문 '+no+(part?'-'+SPART[k]:'')+'">'+head('지문 분석 '+no+part,g.title,n+':t')+
+     (bg?'<img class="sgbg" src="'+bg+'" alt="">':'')+'<div class="tools">'+(g.tr?'<button class="tbtn" data-tr="'+k+'">해석</button>':'')+'<button class="tbtn" data-cut="1">끊어 읽기</button></div>'+
+     pillsOf(no)+'<div class="page">'+rng+'</div>'+
+     '<div class="bookwrap"><div class="bookcard card" data-e="'+n+':book" data-notes="'+esc(JSON.stringify(g.notes.map(x=>x[0]))).replace(/"/g,'&quot;')+'">'+body+'</div>'+
+     (g.sum?'<div class="segsum step" data-s="'+(nk+1)+'"><b>정리</b><span data-e="'+n+':sum">'+esc(g.sum)+'</span></div>':'')+'</div></section>'}
+  const paras=g.paras.map((p,pi)=>'<p class="ps" data-e="'+n+':a'+pi+'">'+mk(p)+'</p>').join('');
+  const poem=g.poem_lines?'<div class="poemb"><div class="lbl">[A]</div>'+g.poem_lines.map((p,pi)=>'<p class="ps" data-e="'+n+':pl'+pi+'">'+mk(p)+'</p>').join('')+'</div>':'';
+  const part=SPARTS[k]>1?' ('+SPART[k]+'/'+SPARTS[k]+')':'';
+  const cap=[].concat(g.scene||(g.cont&&SEGS[k-1]&&SEGS[k-1].scene)||'').join(' ');
+  // 지문 분석 메모에는 문항 칩·깊이 보기 버튼을 달지 않는다 (깊이 보기는 선지 슬라이드에서 한 번만)
+  return '<section class="slide seg" data-t="지문 '+no+(part?'-'+SPART[k]:'')+'">'+head('지문 분석 '+no+part,g.title,n+':t')+
+   (cap?'<div class="segcap" data-e="'+n+':c">'+esc(cap)+'</div>':'')+pillsOf(no)+(g.page?'<div class="page">'+esc(g.page)+'</div>':'')+
+   '<div class="atext card'+(g.small?' small':'')+'">'+paras+poem+'</div><ol class="notes">'+
+   g.notes.map((t,j)=>'<li class="note step" data-s="'+(j+1)+'" data-k="'+(j+1)+'"><span class="nb">'+(j+1)+'</span><div><span data-e="'+n+':n'+j+'">'+t[0]+'</span></div></li>').join('')+'</ol></section>'},
+concept(x,n){const c=x.c,ctr={n:0};let body='';
+  if(c.type==='pair')body='<div class="cpair"><div class="cbox"><h5>'+esc(c.left[0])+'</h5><ul>'+c.left[1].map(t=>'<li>'+bl(t,ctr)+'</li>').join('')+'</ul></div><div class="carrow">→</div><div class="cbox"><h5>'+esc(c.right[0])+'</h5><ul>'+c.right[1].map(t=>'<li>'+bl(t,ctr)+'</li>').join('')+'</ul></div></div>';
+  else if(c.type==='table')body='<div class="cwrap"><table class="ctab">'+c.rows.map(r=>'<tr><th>'+bl(r[0],ctr)+'</th><td>'+bl(r[1],ctr)+'</td></tr>').join('')+'</table></div>';
+  else if(c.type==='structure')body=strBody(c,ctr);
+  else if(c.type==='expr')body='<div class="cwrap"><table class="ctab expr">'+c.rows.map(r=>'<tr><td class="en">'+esc(r[0]).replace(/\*(.+?)\*/g,'<b>$1</b>')+'</td><td class="ko">'+bl(r[1],ctr)+'</td></tr>').join('')+'</table></div>';
+  else if(c.type==='circle')body='<div class="ccirc"><div class="cball">'+esc(c.label)+'</div><div class="cbox"><ul>'+c.items.map(t=>'<li>'+bl(t,ctr)+'</li>').join('')+'</ul></div></div>';
+  return '<section class="slide concept" data-t="주요 표현 · '+esc(c.short||c.title)+'"><div class="fhd"><i></i><span class="ctag">주요 표현 '+x.no+'/'+x.tot+'</span><span>'+esc(c.title)+'</span></div>'+body+'</section>'},
+// 43번 순서 맞추기(영어판): (A)는 고정, (B)(C)(D)를 끌어다 놓거나 눌러서 칸에 넣는다. 세 칸이 차면 채점
+order(x,n){const O=ORD,cd=c=>{const f=t=>esc(t).replace(/\{(.+?)\}/g,'<span class="lk">$1</span>');
+    return '<div class="ocard'+(c.fixed?' fixed':'')+'" data-l="'+esc(c.label)+'"><b class="ol">'+esc(c.label)+'</b><span class="of">'+f(c.first).replace('class="lk"','class="lk s"')+'</span><span class="od">⋮</span><span class="oe">'+f(c.last).replace('class="lk"','class="lk e"')+'</span></div>'};
+  return '<section class="slide ordq" data-t="43번 순서 맞추기">'+head('43번 순서 맞추기',O.sub||'(A) 다음에 올 단락을 차례로 끌어다 놓으세요')+
+   '<div class="obtns"><button data-ord="reset">다시 하기</button><button data-ord="ans">정답 보기</button></div>'+
+   '<div class="orow opool">'+O.cards.map(c=>'<div class="oph">'+cd(c)+'</div>').join('')+'</div>'+
+   '<div class="orow ochain">'+cd(Object.assign({fixed:true},O.fixed))+[0,1,2].map(i=>'<i class="oj"></i><div class="oslot" data-i="'+i+'"></div>').join('')+'</div>'+
+   '<div class="ohint"></div></section>'},
+// 선지 근거 상자의 '[본문]'은 교재 위치로: 근거가 시작되는 줄 하나만('303쪽 5째 줄'). 발췌는 지문 분석과 끊는 곳이 달라 끝 줄은 적지 않는다
+q(x,n){const d=x.d,i=x.i,[vd,jd]=judge(d);
+  const blocks=d.blocks.map((b,bi)=>{
+    let inner;
+    if(b.bogi!=null){const L3=['원혼의 출현','원한 형성의 배경','원한 해소의 과정과 결과'];inner='<div class="bogi">'+L3.map((t,k)=>'<div class="'+(k===b.bogi?'on':'')+'"><b>'+'㉠㉡㉢'[k]+'</b>'+t+'</div>'+(k<2?'<i>—</i>':'')).join('')+'</div>'}
+    // 같은 상자 안에서 떨어진 곳을 이어 붙인 단락은 점선으로 나누고 그 단락에도 시작 줄을 단다(바로 이어지는 단락은 그대로).
+    // 말하는 사람은 필요할 때만 paralabels[단락 번호]로
+    else inner=b.paras.map((p,pi)=>{let sub='';if(pi&&/^\[본문\]/.test(b.label)){const k=bookIdx(p),e=bookEnd(b.paras[pi-1].split(/…|\.\.\./).filter(x=>BOOKFLAT.norm(x)).pop()||'');
+        const who=(b.paralabels||[])[pi];if(k>=0&&!(e>=0&&k===e+1))sub='<div class="sublbl">'+BR(bookLoc(k))+(who?' '+esc(who):'')+'</div>'}
+      return sub+'<p class="ps" data-e="'+n+':p'+bi+'_'+pi+'">'+mk(p)+'</p>'}).join('');
+    const lbl=b.paras&&/^\[본문\]/.test(b.label)&&bookAt(b.paras[0]);
+    return '<div class="blk'+(b.poem?' poem':'')+'"><div class="lbl">'+esc(lbl?b.label.replace(/^\[본문\]/,BR(lbl)):b.label)+'</div>'+inner+'</div>'}).join('');
+  return '<section class="slide" data-i="'+n+'" data-q="'+d.q+'" data-t="'+d.q+'번 '+NUM[d.n-1]+'">'+
+   '<div class="left"><div class="card">'+blocks+'</div></div>'+
+   '<div class="right"><div class="cat"><i></i><span data-e="'+n+':cat">'+esc(d.cat)+'</span></div>'+
+   '<div class="q"><p class="stem">'+mk(d.stem)+'</p><div class="ch"><span class="num act'+(d.ans?' ans':'')+'" data-s="2">'+d.n+'</span><p data-e="'+n+':choice">'+mk(d.choice)+'</p></div></div>'+
+   '<div class="hr"></div><div class="exp act" data-s="2"><div class="bar"></div><div class="vd step'+(d.ans?' ok':'')+'" data-s="2"><b>'+vd+'</b><span>'+jd+'</span></div>'+
+   d.exp.map((p,pi)=>'<p class="el step" data-s="'+(3+pi)+'" data-e="'+n+':e'+pi+'">'+bmk(mk(p),d.cards)+'</p>').join('')+
+   '</div>'+(DEEP[d.q]&&DEEPAT[d.q]===i?'<button class="deepbtn dtop step" data-s="4" data-deep="'+d.q+'">'+esc(DEEP[d.q].title.split(' — ')[0])+'</button>':'')+'</div></section>'}
+};
+let html=L.map((x,n)=>R[x.kind](x,n)).join('');
+const deck=document.getElementById('deck');deck.innerHTML=html;
+// 교재 줄 지문: 주석 k를 형광 k의 주석 조각(data-a, 없으면 첫 조각) 아래 줄에 단다
+function mkAnn(k,txt){const d=document.createElement('div');d.className='ann step';d.dataset.s=k;d.dataset.k=k;d.innerHTML='<span class="at">'+txt+'</span>';return d}
+deck.querySelectorAll('.bookcard').forEach(c=>{JSON.parse(c.dataset.notes||'[]').forEach((txt,j)=>{const k=j+1,h=c.querySelector('.hl[data-k="'+k+'"][data-a]')||c.querySelector('.hl[data-k="'+k+'"]');if(h)h.closest('.ln').appendChild(mkAnn(k,txt))});c.removeAttribute('data-notes')});
+// 주석 번호(=등장 순서)는 지문 속 위치 순서. 중간에 주석을 달거나 지워도 위→아래로 나오고, 삽입시 주석·정리는 그 뒤
+function renumber(card){const map=new Map();card.querySelectorAll('.hl[data-k]').forEach(h=>{if(!map.has(h.dataset.k))map.set(h.dataset.k,map.size+1)});
+  card.querySelectorAll('.hl[data-k],.ann[data-k]').forEach(e=>{const v=map.get(e.dataset.k);if(v)e.dataset.k=e.dataset.s=v});
+  const m=map.size,pn=card.querySelector('.pnote'),sm=card.parentNode.querySelector('.segsum');
+  if(pn)pn.dataset.s=m+1;if(sm)sm.dataset.s=m+1+(pn?1:0)}
+const renumberAll=()=>deck.querySelectorAll('.bookcard').forEach(renumber);
+renumberAll();
+const EDITABLE='.fhd>span,.fhd>em,.page,.kick>span,.by,.cvrow>b,.cvl,.cvq,.gtab th,.gtab td,.pc h5,.fc .tag,.fn .no,.scno,.cbox h5,.cbox li,.ctab th,.ctab td,.cball,.lbl,.stem,.vd,.bogi div,.tshot p,.segsum b,.carrow';
+[...deck.children].forEach((sec,n)=>{let j=0;sec.querySelectorAll(EDITABLE).forEach(el=>{if(el.closest('[data-e]')||el.querySelector('[data-e]'))return;el.dataset.e=n+':x'+(j++)})});
+const ORIG={};deck.querySelectorAll('[data-e]').forEach(el=>{ORIG[el.dataset.e]=el.innerHTML;if(EDITS[el.dataset.e]!=null)el.innerHTML=EDITS[el.dataset.e]});
+renumberAll();
+const slides=[...deck.querySelectorAll('.slide')],N=slides.length;
+// 지문 폭 = 교재에서 가장 긴 줄의 폭(모든 지문 장 공통). 문단 끝이 아닌 줄은 이 폭까지 낱말 사이를 늘려 교재처럼 양쪽 정렬
+let MEASURE=0;
+function measureBook(){const lts=[...deck.querySelectorAll('.bookcard .lt')];lts.forEach(l=>{l.style.letterSpacing='';l.style.width=''});
+  MEASURE=Math.min(1100,Math.max(0,...lts.map(l=>l.offsetLeft+l.offsetWidth)));deck.querySelectorAll('.bookcard').forEach(c=>c.style.width=(MEASURE+100)+'px');deck.style.setProperty('--bw',(MEASURE+100)+'px')}
+// 주석 자리(2026-11-06 사용자 확정): 줄 간격은 늘리지 않는다. 형광 아래 → 겹치면 구절 바로 위(윗줄 주석 칸이 비었을 때, 꼬리는 아래로)
+// → 그래도 막히면 같은 줄 아래에서 옆으로 → 자리가 없으면 오른쪽 끝
+function layoutBook(s){let prev=null;s.querySelectorAll('.ln').forEach(ln=>{const lt=ln.querySelector('.lt');lt.style.letterSpacing='';lt.style.width='';
+    const room=MEASURE-lt.offsetLeft;
+    for(let ls=-0.01;ls>-0.07&&lt.offsetWidth>room+1;ls-=0.01)lt.style.letterSpacing=ls.toFixed(2)+'em';
+    if(ln.classList.contains('jf'))lt.style.width=room+'px';
+    const W=ln.closest('.bookcard').clientWidth-100,anns=[...ln.querySelectorAll(':scope>.ann')],row=[];
+    const free=(arr,l,w)=>!arr.some(([a,b])=>l<b+14&&l+w>a-14);
+    anns.map(a=>{const h=ln.querySelector('.hl[data-k="'+a.dataset.k+'"][data-a]')||ln.querySelector('.hl[data-k="'+a.dataset.k+'"]');return [a,h?h.offsetLeft:0]}).sort((x,y)=>x[1]-y[1]).forEach(([a,x])=>{
+      const w=a.offsetWidth;let left=Math.min(Math.max(0,x),W-w),up=false;
+      if(!free(row,left,w)){
+        if(prev&&free(prev,left,w)){up=true;prev.push([left,left+w])}
+        else{let best=null;for(let d=4;d<=W&&best==null;d+=4)for(const c of [left+d,left-d])if(best==null&&c>=0&&c+w<=W&&free(row,c,w))best=c;left=best!=null?best:W-w}}
+      if(!up)row.push([left,left+w]);
+      a.classList.toggle('up',up);a.style.left=left+'px';a.style.top=(up?-33:36)+'px'});
+    ln.style.paddingBottom='34px';prev=row});linkHL(s)}
+
+// 같은 주석의 형광 구절 잇기(2026-11-09 사용자 확정): 형광펜 색 선. 같은 줄은 위에서 묶고(구절 가운데로 눈금),
+// 줄이 다르면 여백(구절이 줄 앞쪽이고 [A]·[B] 괄호가 없으면 왼쪽, 아니면 오른쪽)으로 세로로 잇고 주석 상자로 가지를 뻗는다.
+// 줄 끝에서 다음 줄로 이어지는 한 구절은 하나로 본다. 어휘·책갈피 아이콘과 주석 상자에 닿는 곳은 선을 끊어 겹치지 않게 한다
+function linkHL(s){const card=s.querySelector('.bookcard');if(!card)return;card.querySelectorAll(':scope>svg.hlsvg').forEach(x=>x.remove());
+  const off=el=>{let x=0,y=0,e=el;while(e&&e!==card){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return {l:x,t:y,r:x+el.offsetWidth,b:y+el.offsetHeight}};
+  const lns=[...card.querySelectorAll('.ln')],by={};
+  lns.forEach((ln,li)=>{const lt=off(ln.querySelector('.lt'));const ltEl=ln.querySelector('.lt');ln.querySelectorAll('.lt .hl[data-k]').forEach(h=>{(by[h.dataset.k]=by[h.dataset.k]||[]).push({li,r:off(h),lt,prs:!!ln.closest('.prsgrp'),h,ltEl})})});
+  // 피할 것: 어휘 아이콘(.voc 오른쪽 위 13px), 책갈피(.bm 오른쪽 위 10×14), 주석 상자
+  const obs=[...[...card.querySelectorAll('.voc')].map(v=>{const o=off(v);return {e:v,l:o.r-3,r:o.r+10,t:o.t-9,b:o.t+4}}),
+    ...[...card.querySelectorAll('.bm')].map(m=>{const o=off(m);return {e:m,l:o.l+1,r:o.l+11,t:o.t-7,b:o.t+7}}),
+    ...[...card.querySelectorAll('.ann')].map(e=>({e,...off(e)}))];
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('class','hlsvg');
+  svg.setAttribute('width',card.offsetWidth);svg.setAttribute('height',card.offsetHeight);let any=false;
+  const cutH=(x1,x2,y,skip)=>{let iv=[[Math.min(x1,x2),Math.max(x1,x2)]];obs.forEach(o=>{if(o.e===skip||y<o.t||y>o.b)return;const a=o.l-4,b=o.r+4;iv=iv.flatMap(([p,q])=>b<=p||a>=q?[[p,q]]:[[p,a],[b,q]].filter(([u,v])=>v-u>3))});return iv.map(([p,q])=>[p,y,q,y])};
+  const cutV=(x,y1,y2)=>{let iv=[[Math.min(y1,y2),Math.max(y1,y2)]];obs.forEach(o=>{if(x<o.l-2||x>o.r+2)return;const a=o.t-3,b=o.b+3;iv=iv.flatMap(([p,q])=>b<=p||a>=q?[[p,q]]:[[p,a],[b,q]].filter(([u,v])=>v-u>3))});return iv.map(([p,q])=>[x,p,x,q])};
+  for(const k in by){const ps=by[k],units=[];
+    ps.forEach(p=>{const u=units[units.length-1];if(u&&p.li===u.end.li+1&&u.end.r.r>=u.end.lt.r-3&&p.r.l<=p.lt.l+40){u.end=p}else units.push({first:p,end:p})});
+    if(units.length<2)continue;any=true;
+    const g=document.createElementNS(NS,'g');g.setAttribute('class','hlink');g.dataset.s=k;const segs=[];
+    // 2026-11-09 연결선 규칙(사용자 그림): 줄마다 '위로 묶기 / 아래로 묶기 / (줄 끝이면) 옆으로 나오기' 중 가장 깔끔한 것을 고르고,
+    // 줄이 다르면 왼쪽·오른쪽 여백을 타고 잇는다([A]·[B] 괄호가 있으면 오른쪽). 두 줄에 걸친 구절은 앞줄 끝·뒷줄 머리 중 깔끔한 쪽에서 나온다. 주석 상자를 뚫으면 사실상 금지, 곁에 붙어 지나가면 벌점,
+    // 어휘·책갈피 아이콘에 걸리면 아이콘 위로 살짝 올려 지나가고(주석과 안 부딪칠 때), 안 되면 끊는 대신 다른 길을 고른다
+    const PUNC=/^[\s"“”'‘’.,!?…·()\[\]〔〕\-—~]*$/,isAnn=o=>o.e.classList&&o.e.classList.contains('ann'),anns=obs.filter(isAnn);
+    const hitAnn=(x1,x2,y)=>anns.some(o=>Math.max(Math.min(x1,x2),o.l-4)<Math.min(Math.max(x1,x2),o.r+4)&&y>=o.t-1&&y<=o.b+1);
+    const nearAnn=(x1,x2,y)=>anns.some(o=>Math.max(Math.min(x1,x2),o.l)<Math.min(Math.max(x1,x2),o.r)-6&&y>=o.t-8&&y<=o.b+8);
+    const lift=(x1,x2,y)=>{const ic=obs.filter(o=>!isAnn(o)&&y>=o.t&&y<=o.b&&o.r+4>Math.min(x1,x2)&&o.l-4<Math.max(x1,x2));if(!ic.length)return y;
+      const y2=Math.min(...ic.map(o=>o.t))-3;return hitAnn(x1,x2,y2)||cutH(x1,x2,y2).length>1?y:y2};
+    const hseg=(x1,x2,y)=>{const c=cutH(x1,x2,y);return {c,cost:Math.abs(x2-x1)+(hitAnn(x1,x2,y)?5000:0)+(nearAnn(x1,x2,y)?120:0)+90*(c.length-1)}};
+    const vseg=(x,y1,y2)=>{const c=cutV(x,y1,y2);return {c,cost:90*(c.length-1)}};
+    const mid=p=>(p.r.l+p.r.r)/2;
+    // P: 한 줄에 있는 구절들, xe: 여백 x(없으면 같은 줄끼리만), left: 왼쪽 여백인지
+    const lineOpts=(P,xe,left)=>{const xs=P.map(mid),ex=xe==null?[]:[xe],lo=Math.min(...xs,...ex),hi=Math.max(...xs,...ex),res=[];
+      const add=(y,hx1,hx2,ticks,base)=>{const h=hseg(hx1,hx2,y),tk=ticks.map(([x,a,b])=>vseg(x,a,b));res.push({y,segs:[...h.c,...tk.flatMap(t=>t.c)],cost:base+h.cost+tk.reduce((s,t)=>s+t.cost,0)})};
+      const ht=Math.min(...P.map(p=>p.r.t));let t0=ht-5;if(hitAnn(lo,hi,t0)){const ab=Math.max(...anns.filter(o=>o.b<ht&&o.b>ht-14&&Math.max(lo,o.l-4)<Math.min(hi,o.r+4)).map(o=>o.b),-1e9);if(ab>-1e9&&ht-ab>=6)t0=(ab+ht)/2}const yt=lift(lo,hi,t0);add(yt,lo,hi,P.map((p,i)=>[xs[i],yt,p.r.t+1]),250);
+      const yb=Math.max(...P.map(p=>p.r.b))+4;
+      if(P.length>1)add(yb,lo,hi,P.map((p,i)=>[xs[i],p.r.b-1,yb]),300);
+      else{const p=P[0],bx=left?p.r.l+12:p.r.r-12;add(yb,Math.min(bx,...ex),Math.max(bx,...ex),[[bx,p.r.b-1,yb]],300)}
+      if(P.length===1&&xe!=null){const p=P[0],rg=document.createRange();if(left){rg.setStart(p.ltEl,0);rg.setEndBefore(p.h)}else{rg.setStartAfter(p.h);rg.setEnd(p.ltEl,p.ltEl.childNodes.length)}
+        const outside=rg.toString();if(PUNC.test(outside)){const pad=left?parseFloat(getComputedStyle(p.ltEl).paddingLeft)||0:0,x0=outside.trim()?(left?p.lt.l+pad-4:p.lt.r+4):(left?p.r.l:p.r.r),my=p.r.t+p.r.b>>1;add(my,x0,xe,[],0)}}
+      return res.reduce((m,x)=>x.cost<m.cost?x:m,res[0])};
+    const firstLines=[...new Set(units.map(u=>u.first.li))];
+    if(firstLines.length===1){segs.push(...lineOpts(units.map(u=>u.first),null,false).segs)}
+    else{
+      const lt0=Math.min(...units.map(u=>u.first.lt.l)),lt1=Math.max(...units.map(u=>u.end.lt.r));
+      const side=left=>{const mx=left?lt0-14:lt1+14,parts=units.map(u=>u.first===u.end?u.first:[u.first,u.end].map(p=>({p,c:lineOpts([p],mx,left).cost})).reduce((m,x)=>x.c<m.c?x:m).p),ls=[...new Set(parts.map(p=>p.li))],out=[],ys=[];let cost=0;
+        ls.forEach(li=>{const o=lineOpts(parts.filter(p=>p.li===li),mx,left);out.push(...o.segs);cost+=o.cost;ys.push(o.y)});
+        const v=vseg(mx,Math.min(...ys),Math.max(...ys));out.push(...v.c);cost+=v.cost;
+        return {out,cost:cost+(left&&units.some(u=>u.first.prs)?1e6:0)}};
+      const Ls=side(true),Rs=side(false);segs.push(...(Ls.cost<Rs.cost?Ls:Rs).out)}
+    segs.forEach(([a,b,c,d])=>{const l=document.createElementNS(NS,'line');l.setAttribute('x1',a);l.setAttribute('y1',b);l.setAttribute('x2',c);l.setAttribute('y2',d);g.appendChild(l)});
+    svg.appendChild(g)}
+  if(any)card.appendChild(svg)}
+// 어휘 표시(2026-11-06): 어휘 창(words)에 있는 낱말을 지문 분석에서 처음 나오는 곳 한 번만 남색 점선 + 펼친 책 아이콘.
+// 누르면 위에 뜻 말풍선(흰 바탕·파란 테두리·파란 글자), 다시 누르거나 다른 곳을 누르면 닫힘. 낱말의 괄호(한자)는 빼고 찾는다
+const VOCI='<svg class="vic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5.5C5 4 8.5 4 12 6.2c3.5-2.2 7-2.2 9.5-.7v13.3c-2.5-1.5-6-1.5-9.5.7-3.5-2.2-7-2.2-9.5-.7z" fill="#fff" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 6.2v13.3" stroke="currentColor" stroke-width="2.2"/></svg>';
+const vkey=w=>String(w[4]||w[0]).replace(/\(.*?\)/g,'').trim();
+// 영어판: 낱말 경계에서만 찾음(he가 the 안에서 걸리지 않게)
+const vfind=(t,key)=>{const re=new RegExp('(^|[^A-Za-z])('+key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z])');const m=re.exec(t);return m?m.index+m[1].length:-1};
+function markVocab(){if(!WORDS.length)return;
+  // 브라우저에 저장된 예전 편집본에 남은 표시는 번호가 아니라 낱말로 다시 맞춘다(어휘 순서가 바뀌어도 뜻이 어긋나지 않게). 어휘에서 빠진 낱말의 표시는 걷어 낸다
+  deck.querySelectorAll('.voc').forEach(v=>{v.querySelectorAll('.vtip').forEach(t=>t.remove());const t=v.textContent.trim(),i=WORDS.findIndex(w=>vkey(w)===t);
+    if(i<0){v.querySelectorAll('svg').forEach(x=>x.remove());v.replaceWith(...v.childNodes)}else v.dataset.w=i});
+  const done=new Set([...deck.querySelectorAll('.voc')].map(v=>v.dataset.w));
+  WORDS.forEach((w,i)=>{if(done.has(String(i)))return;const key=vkey(w);if(!key)return;
+    for(const lt of deck.querySelectorAll('.bookcard .lt')){const tw=document.createTreeWalker(lt,NodeFilter.SHOW_TEXT);let n,hit=false;
+      while((n=tw.nextNode())){if(n.parentElement.closest('.voc'))continue;const j=vfind(n.data,key);if(j<0)continue;
+        const r=document.createRange();r.setStart(n,j);r.setEnd(n,j+key.length);const sp=document.createElement('span');sp.className='voc';sp.dataset.w=i;
+        r.surroundContents(sp);sp.insertAdjacentHTML('beforeend',VOCI);hit=true;break}
+      if(hit)break}})}
+function closeVoc(){deck.querySelectorAll('.voc.open').forEach(v=>{v.classList.remove('open');const t=v.querySelector('.vtip');if(t)t.remove()})}
+function openVoc(v){closeVoc();const vt=v.textContent.trim(),w=WORDS.find(x=>vkey(x)===vt)||WORDS[+v.dataset.w];if(!w)return;v.classList.add('open');
+  const t=document.createElement('span');t.className='vtip';t.innerHTML='<span class="v1"><b>'+esc(w[0])+'</b>'+(w[2]?'<em>'+esc(w[2])+'</em>':'')+'</span><span class="v2">'+esc(w[1])+'</span>'+(w[3]?'<span class="v3">함께 알 것 · '+esc(w[3])+'</span>':'');v.appendChild(t);
+  const card=v.closest('.bookcard'),k=card.getBoundingClientRect().width/card.offsetWidth,cr=card.getBoundingClientRect(),tr0=t.getBoundingClientRect();
+  if(tr0.right>cr.right-8)t.style.marginLeft=-(tr0.right-cr.right+8)/k+'px';else if(tr0.left<cr.left+8)t.style.marginLeft=(cr.left+8-tr0.left)/k+'px'}
+function layoutPoem(s){}
+function layoutAll(){measureBook();slides.forEach(s=>{if(s.querySelector('.bookcard')){layoutBook(s);layoutPoem(s)}})}
+function stepsOf(s){if(s.dataset.q)return [];return [...new Set([...s.querySelectorAll('[data-s]')].map(e=>+e.dataset.s))].sort((a,b)=>a-b)}
+let cur=0,si=0,build=true;
+if(!TRAILER){try{const st=JSON.parse(sessionStorage.getItem(LS+':pos')||'null');if(st)cur=Math.min(st.c,N-1)}catch(e){}}
+function apply(){const s=slides[cur],st=stepsOf(s),lim=build&&!s.dataset.q?(si===0?0:st[si-1]):99;
+  s.querySelectorAll('[data-s]').forEach(e=>{const v=+e.dataset.s;e.classList.toggle('on',v<=lim);e.classList.toggle('now',build&&v===lim&&e.dataset.k!=null)});
+  s.querySelectorAll('.solo').forEach(e=>e.classList.toggle('on',build&&+e.dataset.s===lim));
+  const fm=s.querySelector('.film');if(fm){const k=build?si:0;s.querySelector('.ftrack').style.setProperty('--k',k);
+    s.querySelectorAll('.fcut').forEach((e,j)=>e.classList.toggle('on',j===k));s.querySelectorAll('.fc').forEach((e,j)=>e.classList.toggle('on',j===k));s.querySelectorAll('.fdots span').forEach((e,j)=>e.classList.toggle('on',j===k))}
+  const exp=s.querySelector('.exp');if(exp){const last=[...exp.querySelectorAll('.el.on,.vd.on')].pop();exp.style.setProperty('--bh',last?(last.offsetTop+last.offsetHeight-4)+'px':'0px')}
+  // 끝 표시: 단계가 있는 장에서 모든 단계(빈칸을 직접 연 것 포함)가 나왔으면 켠다. 단계 등장을 끈 상태·배포용에서는 끔
+  {const cue=document.getElementById('endcue'),its=[...s.querySelectorAll('[data-s]')];const done=build&&!LOCK&&st.length>0&&!s.dataset.q&&its.every(e=>e.classList.contains('on')||e.classList.contains('open'));
+   if(cue&&done!==cue.classList.contains('on')){cue.classList.toggle('on',done)}}}
+function show(i,atEnd){if(i!==0)trailerReady=false;
+  // 들어가는 장은 움직임 없이 바로 그 상태로(전에 켜 둔 형광이 사라지며 잔상처럼 보이지 않게)
+  const sn=slides[i];sn.classList.add('snap');
+  slides.forEach((s,k)=>s.classList.toggle('cur',k===i));cur=i;si=atEnd?stepsOf(slides[i]).length:0;apply();void sn.offsetWidth;sn.classList.remove('snap');ui();try{sessionStorage.setItem(LS+':pos',JSON.stringify({c:cur}))}catch(e){}}
+function next(){if(trailerReady&&cur===0){startTrailer();return}const m=stepsOf(slides[cur]).length;if(build&&si<m){si++;apply();ui()}else if(cur<N-1)show(cur+1)}
+function prev(){if(build&&si>0){si--;apply();ui()}else if(cur>0)show(cur-1,true)}
+const prog=document.getElementById('prog');const segs=[[0,A0-1],...(SEGS.length?[[A0,OFF-1]]:[]),...QS.map(q=>[FIRST[q],FIRST[q]+D.filter(d=>d.q===q).length-1]),...(CI.length?[[CI[0],CI[CI.length-1]]]:[])];
+prog.innerHTML=segs.map(()=>'<div><i></i></div>').join('');
+function ui(){document.getElementById('ct').textContent=slides[cur].dataset.t+'  ·  '+cur+' / '+(N-1);
+  creditTone();
+  segs.forEach(([a,b],k)=>{const w=cur<a?0:cur>b?100:((cur-a+1)/(b-a+1)*100);prog.children[k].firstChild.style.width=w+'%'});
+  document.getElementById('bBuild').classList.toggle('act',build)}
+const stage=document.getElementById('stage');
+// 제작자 표시가 여백 없이 어두운 장(표지·장면 그림) 위에 올라가면 밝은 글씨로
+function creditTone(){const c=document.getElementById('credit'),r=c.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  c.classList.toggle('dk',r.left<s.right&&r.top<s.bottom&&slides[cur].matches('.cover,.scene'))}
+function fit(){stage.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)+')';if(typeof cur!=='undefined')creditTone()}addEventListener('resize',fit);fit();
+let hideT;function poke(){document.body.classList.add('ui');clearTimeout(hideT);hideT=setTimeout(()=>document.body.classList.remove('ui'),2200)}addEventListener('mousemove',poke);poke();
+const toastEl=document.getElementById('toast');let tT;function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('show'),2600)}
+
+// sheets
+const sheet=document.getElementById('sheet'),scrim=document.getElementById('scrim');
+const curQ=()=>slides[cur].dataset.q;
+function openSheet(kind,q){let h='<button class="close">닫기 (Esc)</button>';
+  if(kind==='deep'){q=q||curQ()||(slides[cur].querySelector('[data-deep]')||{dataset:{}}).dataset.deep;if(!q){toast('이 슬라이드에는 깊이 보기가 없습니다');return}h+='<h2><i></i>'+(/^\d/.test(q)?q+'번 깊이 보기 · ':'')+esc(DEEP[q].title)+'</h2>'+DEEP[q].html.replace(/[①-⑤]/g,c=>'<span class="cn">'+(NUM.indexOf(c)+1)+'</span>')}
+  else if(kind==='choices'){q=q||curQ();if(!q){toast('문항 슬라이드에서 열 수 있습니다');return}const it=D.map((d,i)=>[d,i+OFF]).filter(x=>x[0].q===q);
+    h+='<h2><i></i>'+q+'번 선지 정리 · '+esc(it[0][0].cat)+'</h2><div class="sst">'+mk(it[0][0].stem).replace(/class="hl act"/g,'')+'</div>'+
+    it.map(([d,n])=>{const [v,j]=judge(d);return '<div class="row'+(d.ans?' ans':'')+'" data-go="'+n+'"><div><span class="cn'+(d.ans?' r':'')+'">'+d.n+'</span></div><div>'+esc(plain(d.choice))+'</div><div class="rj"><b>'+v+'</b> · '+j+'</div><div class="rx">'+esc(d.exp.map(plain).join('  '))+'</div></div>'}).join('')}
+  else if(kind==='hanja'){const c=HANJA[q];if(!c)return;h+='<h2><i></i>'+esc(c.word)+'</h2><div class="hjc">'+c.chars.map((x,k)=>'<div class="hjk" style="--d:'+(0.25+k*0.35)+'s"><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join('<i>+</i>')+'</div><div class="hjg" style="--d:'+(0.3+c.chars.length*0.35)+'s">→ '+esc(c.gloss)+'</div>'}
+  else if(kind==='card'){const c=CARDS[q];if(!c)return;h+='<h2><i></i>'+esc(c.title)+'</h2><div class="cdx">'+c.text.map((t,k)=>'<p'+(/^이 작품에서|^예\)/.test(t)?' class="ex"':'')+' style="--d:'+(0.15+k*0.2)+'s">'+t+'</p>').join('')+'</div>'}
+  else if(kind==='tr'){const g=SEGS[+q];if(!g||!g.tr)return;const B=g.book||[],a=B[0],z=B[B.length-1];
+    h+='<h2><i></i>해석 · '+esc(g.title)+'</h2><div class="trloc">'+(a?PG(a[0])+a[1]+'~'+z[1]+'째 줄':'')+'</div><div class="trx">'+[].concat(g.tr).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>'}
+  else{h+='<h2><i></i>어휘와 배경 지식</h2>'+WORDS.map(w=>'<div class="wd"><b>'+esc(w[0])+'</b><span>'+(w[2]?'<em class="wpos">'+esc(w[2])+'</em> ':'')+esc(w[1])+(w[3]?'<em class="wmore"> · '+esc(w[3])+'</em>':'')+'</span></div>').join('')}
+  const skey='sheet:'+kind+':'+(q||''),cb=h.indexOf('</button>')+9;h=h.slice(0,cb)+'<div class="shc" data-k="'+skey+'">'+h.slice(cb)+'</div>';
+  sheet.innerHTML=h;sheet.dataset.kind=kind;
+  const shc=sheet.querySelector('.shc');if(EDITS[skey]!=null)shc.innerHTML=EDITS[skey];if(editing)shc.setAttribute('contenteditable','true');
+  sheet.querySelectorAll('.ti').forEach((t,k)=>t.style.transitionDelay=(0.12+k*0.08)+'s');
+  sheet.classList.remove('open');void sheet.offsetWidth;sheet.classList.add('open');scrim.classList.add('open')}
+function saveSheet(){const c=sheet.querySelector('.shc');if(c&&c.getAttribute('contenteditable')==='true'){EDITS[c.dataset.k]=clean(c);try{localStorage.setItem(LS,JSON.stringify(EDITS))}catch(e){}}}
+function closeSheet(){saveSheet();sheet.classList.remove('open');scrim.classList.remove('open')}
+const sheetOpen=()=>sheet.classList.contains('open');
+sheet.addEventListener('click',e=>{if(editing&&!e.target.closest('.close'))return;const r=e.target.closest('[data-go]');if(r){closeSheet();show(+r.dataset.go)}else if(e.target.closest('.close'))closeSheet()});
+scrim.addEventListener('click',closeSheet);
+// overview
+const ov=document.getElementById('ov');
+function openOv(){const T=(i,b,s,cls)=>'<div class="t'+(i===cur?' cur':'')+(cls||'')+'" data-go="'+i+'"><b>'+b+'</b>'+s+'</div>';
+  const top=[[0,'표지','처음 화면']];if(GI>=0)top.push([GI,'지문 길잡이','글의 종류·주제·출제 유형']);if(PI>=0)top.push([PI,'등장인물','인물의 성격']);if(STI>=0)top.push([STI,'전체 줄거리',STORY.panels.length+'컷']);if(FI>=0)top.push([FI,'지문 흐름',FLOW.length+'장면']);
+  let h='<div class="top"><strong>슬라이드 목록</strong><span>누르면 이동 · Esc 닫기</span></div><div class="g" style="margin-top:16px">'+top.map(x=>T(...x)).join('')+'</div>';
+  if(SEGS.length){h+='<h3><i></i>지문 분석</h3><div class="g" style="grid-template-columns:repeat(4,1fr)">';
+    for(let i=A0;i<OFF;i++){const x=L[i];if(x.kind==='seg')h+='<div class="t'+(SEGI[x.k]===cur||SCNI[x.k]===cur?' cur':'')+'" data-go="'+SEG0(x.k)+'"><b>지문 '+SNO[x.k]+(SPARTS[x.k]>1?'-'+SPART[x.k]:'')+'</b>'+esc(x.g.title)+'</div>';}
+    h+='</div>'}
+  if(CI.length)h+='<h3><i></i>주요 표현</h3><div class="g" style="grid-template-columns:repeat(3,1fr)">'+CI.map(i=>T(i,'주요 표현 '+L[i].no,esc(L[i].c.title))).join('')+'</div>';
+  h+=QS.map(q=>'<h3><i></i>'+q+'번 · '+esc(D[FIRST[q]-OFF].cat)+'</h3><div class="g">'+D.map((d,i)=>[d,i+OFF]).filter(x=>x[0].q===q).map(([d,n])=>'<div class="t'+(n===cur?' cur':'')+(d.ans?' a':'')+'" data-go="'+n+'"><b><span class="cn'+(d.ans?' r':'')+'">'+d.n+'</span>'+(d.ans?'정답':'')+'</b>'+esc(plain(d.choice).slice(0,44))+'…</div>').join('')+'</div>').join('');
+  ov.innerHTML=h;ov.classList.add('open')}
+if(!WORDS.length)document.getElementById('bWords').style.display='none';
+if(!Object.keys(DEEP).length)document.getElementById('bDeep').style.display='none';
+if(!D.length)document.getElementById('bSheet').style.display='none';
+const ovOpen=()=>ov.classList.contains('open');
+ov.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){ov.classList.remove('open');show(+t.dataset.go)}});
+// edit
+let editing=false;
+function clean(el){const c=el.cloneNode(true);c.querySelectorAll('.on,.now,.ping').forEach(x=>x.classList.remove('on','now','ping'));
+  // 어휘 표시(점선·책 아이콘·말풍선)는 화면에서만 붙이는 것이라 저장하지 않는다(편집 모드만 켰다 꺼도 지문 전체가 '고친 것'으로 기록되던 문제)
+  c.querySelectorAll('.vtip,.vic').forEach(x=>x.remove());c.querySelectorAll('.ann.up').forEach(x=>x.classList.remove('up'));c.querySelectorAll('.hlink,.hlsvg').forEach(x=>x.remove());c.querySelectorAll('.voc').forEach(v=>v.replaceWith(...v.childNodes));
+  c.querySelectorAll('.ann,.ln,.lt,.poemgrp').forEach(x=>x.removeAttribute('style'));return c.innerHTML}  // 화면 배치 값은 저장하지 않음
+function setEdit(on){if(LOCK)return;if(!on)saveSheet();editing=on;document.body.classList.toggle('editing',on);
+  const shc=sheet.querySelector('.shc');if(shc){if(on)shc.setAttribute('contenteditable','true');else shc.removeAttribute('contenteditable')}
+  deck.querySelectorAll('[data-e]').forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')});
+  const b=document.getElementById('bEdit');b.textContent=on?'편집 끝':'편집';b.classList.toggle('act',on);
+  if(!on){let ch=0;deck.querySelectorAll('[data-e]').forEach(el=>{const k=el.dataset.e,h=clean(el);if(h!==ORIG[k]){if(EDITS[k]!==h)ch++;EDITS[k]=h}else if(EDITS[k]!=null){delete EDITS[k];ch++}});
+    try{localStorage.setItem(LS,JSON.stringify(EDITS))}catch(e){}layoutAll();apply();toast(ch?'수정 내용을 저장했습니다 · 다른 컴퓨터에서 쓰려면 [파일 저장]':'편집 모드를 마쳤습니다')}else toast('편집 모드 — 글자를 클릭해 고치세요')}
+// dist=true면 배포용: 지금까지 고친 내용을 넣고 편집을 잠근 파일
+function saveFile(dist){if(LOCK)return;if(editing)setEdit(false);saveMenu(false);const j=JSON.stringify(EDITS).replace(/</g,'\\u003c');
+  const out=SRC.replace(/(<script id="edits" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j+b)
+    .replace(/(<script id="lock" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+(dist?'true':'false')+b);
+  const name=dist?(META.file||META.title||'slides')+'_배포':(META.save||((META.title||'slides')+'_수정본'));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));a.download=name+'.html';document.body.appendChild(a);a.click();a.remove();toast(dist?'배포용 파일을 내려받았습니다 (편집 잠김)':'수정본 파일을 내려받았습니다')}
+const savemenu=document.getElementById('savemenu');
+function saveMenu(on){if(!on){savemenu.classList.remove('show');return}const r=document.getElementById('bSave').getBoundingClientRect();
+  savemenu.classList.add('show');savemenu.style.left=Math.min(innerWidth-savemenu.offsetWidth-8,r.left)+'px';savemenu.style.top=(r.top-savemenu.offsetHeight-8)+'px'}
+savemenu.addEventListener('click',e=>{const b=e.target.closest('button');if(b)saveFile(b.dataset.v==='1')});
+document.addEventListener('mousedown',e=>{if(!e.target.closest('#savemenu,#bSave'))saveMenu(false)});
+// 전체화면이면 Esc를 페이지가 받도록 잠근다(크롬·엣지 Keyboard Lock). Esc는 열린 창만 닫고, 열린 것이 없으면 전체화면을 푼다
+document.addEventListener('fullscreenchange',()=>{try{const kb=navigator.keyboard;if(!kb||!kb.lock)return;if(document.fullscreenElement)kb.lock(['Escape']).catch(()=>{});else kb.unlock()}catch(e){}});
+function fs(){if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen()}
+function toggleBuild(){build=!build;deck.classList.toggle('nobuild',!build);if(!build)si=stepsOf(slides[cur]).length;apply();ui();toast(build?'단계별 등장 켜짐':'단계별 등장 꺼짐 — 모든 내용이 바로 보입니다')}
+addEventListener('keydown',e=>{
+  if(trailerOn){e.preventDefault();endTrailer();return}
+  {const hv=deck.querySelector('.voc.open');closeVoc();if(hv&&e.key==='Escape'){e.preventDefault();return}}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveFile(false);return}
+  if(savemenu.classList.contains('show')&&e.key==='Escape'){saveMenu(false);return}
+  if(editing){if(e.key==='Escape'){e.preventDefault();document.activeElement&&document.activeElement.blur();setEdit(false)}return}
+  const l=e.key.toLowerCase();
+  if(e.key==='Escape'){e.preventDefault();if(sheetOpen())closeSheet();else if(ovOpen())ov.classList.remove('open');else if(document.fullscreenElement)document.exitFullscreen();else openOv();return}
+  if(sheetOpen()){if(['s','d','w'].includes(l))closeSheet();return}
+  if(ovOpen()){if(l==='g')ov.classList.remove('open');return}
+  const k=e.key;
+  if(['ArrowRight',' ','Enter','PageDown'].includes(k)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+  else if(k==='ArrowDown'){e.preventDefault();if(cur<N-1)show(cur+1,!build)}
+  else if(k==='ArrowUp'){e.preventDefault();if(cur>0)show(cur-1,true)}
+  else if(k==='Home')show(0);else if(k==='End')show(N-1,true);
+  else if(/^[0-9]$/.test(k)){const q=QS.find(x=>x.slice(-1)===k);if(q)show(FIRST[q])}
+  else if(l==='g')openOv();else if(l==='s')openSheet('choices');else if(l==='d')openSheet('deep');else if(l==='w'&&WORDS.length)openSheet('words');
+  else if(l==='b')toggleBuild();else if(l==='e')setEdit(true);else if(l==='f')fs();
+});
+stage.addEventListener('click',e=>{if(editing)return;
+  if(trailerOn){endTrailer();return}
+  // 창(책갈피 카드·깊이 보기 등)이 열려 있으면 클릭은 창만 닫는다(2026-11-07)
+  if(e.target.closest('#sheet,#scrim'))return;  // 창 안·막을 누른 클릭은 그쪽에서 처리하고, 아래 화면으로 넘기지 않는다
+  if(sheetOpen()){closeSheet();return}
+  if(e.target.closest('.ordq .ocard,.ordq .oslot,.ordq .opool,.ordq [data-ord],.tbtn'))return;
+  const vc=e.target.closest('.voc');if(vc){vc.classList.contains('open')?closeVoc():openVoc(vc);return}
+  if(deck.querySelector('.voc.open')){closeVoc();return}
+  const bk=e.target.closest('.blank');
+  if(bk){if(!bk.classList.contains('on')&&!bk.classList.contains('open')){bk.classList.add('open');apply();return}if(bk.dataset.hanja){openSheet(HANJA[bk.dataset.hanja]?'hanja':'card',bk.dataset.hanja);return}}
+  const bm=e.target.closest('.bm');if(bm){openSheet('card',bm.dataset.card);return}
+  const dp=e.target.closest('[data-deep]');if(dp){openSheet('deep',dp.dataset.deep);return}
+  const q=e.target.closest('[data-go]');if(q){show(+q.dataset.go);return}
+  if(e.clientX<innerWidth*0.12)prev();else next()});
+addEventListener('wheel',e=>{if(editing||sheetOpen()||ovOpen())return;e.preventDefault();if(trailerOn){endTrailer();return}if(e.deltaY>0)next();else if(e.deltaY<0)prev()},{passive:false});
+let tx=null;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+stage.addEventListener('touchend',e=>{if(tx==null||editing)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){e.preventDefault();dx<0?next():prev()}tx=null});
+const B=id=>document.getElementById(id);
+B('bPrev').onclick=prev;B('bNext').onclick=next;B('bOv').onclick=openOv;B('bSheet').onclick=()=>openSheet('choices');B('bDeep').onclick=()=>openSheet('deep');B('bWords').onclick=()=>openSheet('words');
+B('bBuild').onclick=toggleBuild;B('bEdit').onclick=()=>setEdit(!editing);B('bSave').onclick=()=>saveMenu(!savemenu.classList.contains('show'));B('bFs').onclick=fs;
+// highlight editing toolbar
+const hlbar=document.getElementById('hlbar');
+function unwrap(n){const p=n.parentNode;while(n.firstChild)p.insertBefore(n.firstChild,n);p.removeChild(n)}
+function selInEdit(){if(!editing)return null;const s=getSelection();if(!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0);
+  let a=r.commonAncestorContainer;if(a.nodeType===3)a=a.parentNode;const host=a.closest&&a.closest('[data-e]');return host?{r,host}:null}
+document.addEventListener('selectionchange',()=>{const x=selInEdit();if(!x){hlbar.classList.remove('show');return}
+  const b=x.r.getBoundingClientRect();hlbar.classList.add('show');
+  hlbar.style.left=Math.max(8,Math.min(innerWidth-hlbar.offsetWidth-8,b.left+b.width/2-hlbar.offsetWidth/2))+'px';
+  hlbar.style.top=(b.top>60?b.top-hlbar.offsetHeight-10:b.bottom+10)+'px'});
+hlbar.addEventListener('mousedown',e=>e.preventDefault());
+hlbar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=selInEdit();if(!x)return;const a=b.dataset.a,sel=(a==='hl'||a==='unhl')?'.hl':'b';
+  if(a==='ann'||a==='unann'){const card=x.host.closest('.bookcard');if(!card){toast('주석은 교재 줄 지문에서만 달 수 있습니다');return}
+    if(a==='unann'){let n0=x.r.commonAncestorContainer;if(n0.nodeType===3)n0=n0.parentNode;const t0=n0.closest('.ann,.hl');if(!t0||!t0.dataset.k){toast('지울 주석이나 형광 구절을 골라 주세요');return}
+      const k=t0.dataset.k;card.querySelectorAll('.ann[data-k="'+k+'"]').forEach(n=>n.remove());card.querySelectorAll('.hl[data-k="'+k+'"]').forEach(unwrap);renumber(card);toast('주석을 지웠습니다')}
+    else{let s0=x.r.startContainer,e0=x.r.endContainer;s0=(s0.nodeType===3?s0.parentNode:s0).closest('.ln');e0=(e0.nodeType===3?e0.parentNode:e0).closest('.ln');
+      if(!s0||s0!==e0){toast('주석은 한 줄 안에서 골라 주세요');return}
+      const k=Math.max(0,...[...card.querySelectorAll('[data-k]')].map(n=>+n.dataset.k))+1;
+      const w=document.createElement('span');w.className='hl act on';w.dataset.s=k;w.dataset.k=k;w.dataset.a='1';w.appendChild(x.r.extractContents());x.r.insertNode(w);
+      const an=mkAnn(k,'주석을 입력하세요');an.classList.add('on');s0.appendChild(an);
+      const r=document.createRange();r.selectNodeContents(an.querySelector('.at'));getSelection().removeAllRanges();getSelection().addRange(r);renumber(card);toast(w.dataset.k+'번째 주석 — 글자를 바로 고치세요')}
+    hlbar.classList.remove('show');layoutBook(card.closest('.slide'));return}
+  if(a==='hl'||a==='red'){
+    const frag=x.r.extractContents();frag.querySelectorAll(sel).forEach(unwrap);
+    const w=document.createElement(a==='hl'?'span':'b');
+    if(a==='hl'){const st=stepsOf(slides[cur]);w.className='hl act on';w.dataset.s=String(si>0&&build?st[si-1]:1)}
+    w.appendChild(frag);x.r.insertNode(w);
+  }else{
+    let in0=x.r.commonAncestorContainer;if(in0.nodeType===3)in0=in0.parentNode;const anc=in0.closest(sel);
+    [...x.host.querySelectorAll(sel)].filter(n=>x.r.intersectsNode(n)).forEach(unwrap);
+    if(anc&&x.host.contains(anc)&&anc!==x.host)unwrap(anc);
+  }
+  x.host.normalize();getSelection().removeAllRanges();hlbar.classList.remove('show');
+  toast(a==='hl'?'형광펜을 칠했습니다':a==='red'?'빨간 강조를 넣었습니다':'지웠습니다')});
+deck.addEventListener('mouseover',e=>{const n=e.target.closest('.note');deck.querySelectorAll('.hl.ping').forEach(x=>x.classList.remove('ping'));
+  if(n)n.closest('.slide').querySelectorAll('.hl[data-k="'+n.dataset.k+'"]').forEach(x=>x.classList.add('ping'))});
+// 예고편: 파일을 열면(새로 고침 포함) 표지만 띄워 두고, 표지에서 '다음'을 누르면 전체화면 + 예고편 10초.
+// 예고편 중에 클릭·키를 누르면 바로 표지 메뉴로. 수업 중 표지로 돌아왔을 때는 다시 나오지 않음(다시 보려면 새로 고침)
+let trailerOn=false,trailerReady=false,trT;const tr=deck.querySelector('.trailer');
+function endTrailer(){trailerOn=false;clearTimeout(trT);if(tr)tr.classList.add('done');slides[0].classList.add('cvin','cvskip')}
+function startTrailer(){trailerReady=false;const de=document.documentElement;
+  if(!document.fullscreenElement&&de.requestFullscreen)de.requestFullscreen().catch(()=>{});
+  tr.classList.remove('play','done');void tr.offsetWidth;tr.classList.add('play');trailerOn=true;
+  trT=setTimeout(()=>{trailerOn=false;tr.classList.add('done');slides[0].classList.add('cvin')},8000)}
+
+// ===== 영어판 동작 =====
+// 끊어 읽기: 켜고 끄기(단추·K). 켠 상태는 다른 지문 장에도 그대로
+function toggleCuts(){document.body.classList.toggle('cuts');layoutAll();apply();toast(document.body.classList.contains('cuts')?'끊어 읽기 켜짐'+(editing?' — 낱말 사이 빈칸을 누르면 / 를 넣거나 뺍니다':''):'끊어 읽기 꺼짐')}
+// 단추는 편집 모드에서도 눌린다(캡처 단계에서 먼저 받음)
+deck.addEventListener('click',e=>{const b=e.target.closest('.tbtn');if(!b)return;e.preventDefault();e.stopPropagation();
+  if(b.dataset.cut)toggleCuts();else if(b.dataset.tr!=null)openSheet('tr',b.dataset.tr)},true);
+// 편집 모드 + 끊어 읽기 켬: 낱말 사이 빈칸을 누르면 / 를 넣고, / 를 누르면 뺀다
+deck.addEventListener('mousedown',e=>{if(!editing||!document.body.classList.contains('cuts'))return;const lt=e.target.closest('.bookcard .lt');if(!lt)return;
+  const c=e.target.closest('.cut');
+  const near=(el)=>{const r=el.getBoundingClientRect();return e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2};
+  if(c&&near(c)){e.preventDefault();c.classList.contains('end')?c.remove():c.replaceWith(document.createTextNode(' '));lt.normalize();return}
+  const cr=document.caretRangeFromPoint&&document.caretRangeFromPoint(e.clientX,e.clientY);if(!cr||cr.startContainer.nodeType!==3||!lt.contains(cr.startContainer))return;
+  const tn=cr.startContainer,o=cr.startOffset;
+  for(const i of [o,o-1]){if(i<0||i>=tn.data.length||tn.data[i]!==' ')continue;const r=document.createRange();r.setStart(tn,i);r.setEnd(tn,i+1);const b=r.getBoundingClientRect();
+    if(e.clientX>=b.left-3&&e.clientX<=b.right+3){e.preventDefault();const sp=document.createElement('span');sp.className='cut';r.surroundContents(sp);return}}});
+addEventListener('keydown',e=>{if(editing||e.ctrlKey||e.metaKey||e.altKey)return;const l=e.key.toLowerCase();
+  if(l==='k'&&slides[cur].querySelector('.bookcard')){toggleCuts()}
+  else if(l==='t'){const b=slides[cur].querySelector('.tbtn[data-tr]');if(b)openSheet('tr',b.dataset.tr)}});
+// 43번 순서 맞추기
+(function(){const sec=deck.querySelector('.ordq');if(!sec||!ORD)return;
+  const pool=sec.querySelector('.opool'),slots=[...sec.querySelectorAll('.oslot')],joints=[...sec.querySelectorAll('.oj')],hint=sec.querySelector('.ohint'),fixedCard=sec.querySelector('.ochain .ocard.fixed');
+  const homeOf=card=>[...pool.querySelectorAll('.oph')].find(ph=>ph.dataset.l===card.dataset.l);
+  pool.querySelectorAll('.oph').forEach(ph=>ph.dataset.l=ph.firstChild.dataset.l);
+  const clearMarks=()=>{joints.forEach(j=>j.classList.remove('ok','bad'));sec.querySelectorAll('.lk.on').forEach(x=>x.classList.remove('on'));hint.textContent='';hint.classList.remove('good')};
+  function check(){clearMarks();const seq=[fixedCard,...slots.map(s=>s.firstChild)];if(seq.some(c=>!c))return;
+    let firstBad=null;for(let j=0;j<3;j++){const a=seq[j].dataset.l,b=seq[j+1].dataset.l,key=a+'>'+b;
+      if((ORD.ok||[]).includes(key)){joints[j].classList.add('ok');seq[j].querySelector('.lk.e')&&seq[j].querySelector('.lk.e').classList.add('on');seq[j+1].querySelector('.lk.s')&&seq[j+1].querySelector('.lk.s').classList.add('on')}
+      else{joints[j].classList.add('bad');seq[j+1].classList.remove('shake');void seq[j+1].offsetWidth;seq[j+1].classList.add('shake');if(!firstBad)firstBad=key}}
+    if(firstBad){hint.textContent=(ORD.hints||{})[firstBad]||'이음매가 어색합니다. 앞 단락의 끝과 뒤 단락의 첫머리를 다시 보세요.'}
+    else{hint.classList.add('good');hint.innerHTML=ORD.done||'정답!'}}
+  function place(card,slot){const old=slot.firstChild;if(old&&old!==card){const from=card.parentNode;if(from.classList.contains('oslot'))from.appendChild(old);else homeOf(old).appendChild(old)}slot.appendChild(card);check()}
+  function back(card){homeOf(card).appendChild(card);check()}
+  const scale=()=>stage.getBoundingClientRect().width/1280;
+  sec.querySelectorAll('.ocard:not(.fixed)').forEach(card=>{
+    card.addEventListener('pointerdown',e=>{if(editing)return;e.preventDefault();e.stopPropagation();const x0=e.clientX,y0=e.clientY;let moved=false;card.setPointerCapture(e.pointerId);
+      const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!moved&&Math.hypot(dx,dy)>6){moved=true;card.classList.add('drag')}if(moved){const k=scale();card.style.transform='translate('+dx/k+'px,'+dy/k+'px)'}};
+      const up=ev=>{card.removeEventListener('pointermove',mv);card.removeEventListener('pointerup',up);card.classList.remove('drag');card.style.transform='';
+        if(!moved){if(card.parentNode.classList.contains('oslot'))back(card);else{const s=slots.find(s=>!s.firstChild);if(s)place(card,s)}return}
+        card.style.visibility='hidden';const el=document.elementFromPoint(ev.clientX,ev.clientY);card.style.visibility='';
+        const slot=el&&el.closest('.oslot'),inPool=el&&el.closest('.opool');if(slot&&sec.contains(slot))place(card,slot);else if(inPool)back(card);else check()};
+      card.addEventListener('pointermove',mv);card.addEventListener('pointerup',up)})});
+  sec.querySelector('[data-ord="reset"]').addEventListener('click',e=>{e.stopPropagation();slots.forEach(s=>{if(s.firstChild)homeOf(s.firstChild).appendChild(s.firstChild)});clearMarks()});
+  sec.querySelector('[data-ord="ans"]').addEventListener('click',e=>{e.stopPropagation();const all=[...sec.querySelectorAll('.ocard:not(.fixed)')];slots.forEach(s=>{if(s.firstChild)homeOf(s.firstChild).appendChild(s.firstChild)});
+    (ORD.answer||[]).forEach((l,i)=>{const c=all.find(c=>c.dataset.l===l);if(c)slots[i].appendChild(c)});check()});
+})();
+markVocab();layoutAll();document.fonts&&document.fonts.ready.then(()=>{layoutAll();apply()});
+show(cur);
+if(tr){tr.style.transition='none';tr.classList.add('done');void tr.offsetWidth;tr.style.transition='';trailerReady=cur===0}
+if(slides[0])slides[0].classList.add('cvin');
+})();
+</script>
+</body>
+</html>
