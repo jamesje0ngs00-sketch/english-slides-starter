@@ -2,7 +2,7 @@
 
 문제지(PDF·사진)를 받아 수업에서 바로 쓸 **단일 HTML 슬라이드**를 만든다.
 결과물은 인터넷 없이 열리는 파일 하나(글꼴·그림 내장)이고, 크롬·엣지에서 1280×720 무대를 화면 크기에 맞춰 키운다.
-본보기는 `decks/bookcase/`(2026학년도 10월 고3 학평 영어 43~45 「Martin과 Tom의 책장」)이다. **새 지문은 이 예시의 구성과 파일 형식을 그대로 따른다.**
+본보기는 `decks/andy/`(2027학년도 수능 영어 43~45)와 `decks/bookcase/`(2026학년도 10월 고3 학평 영어 43~45 「Martin과 Tom의 책장」)이다. **새 지문은 이 예시의 구성과 파일 형식을 그대로 따른다.**
 
 ## 폴더 구조
 
@@ -21,7 +21,8 @@ decks/bookcase/             예시(img/의 장면 그림 3장은 새 그림의 �
 ```bash
 pip install fonttools brotli
 npm install && npx playwright install chromium
-python tools/build.py decks/bookcase        # 예시가 다시 만들어지면 준비 완료
+python tools/build.py decks/andy            # 예시가 다시 만들어지면 준비 완료
+powershell -ExecutionPolicy Bypass -File skills/install.ps1   # 스킬 설치(어느 폴더에서든 쓰게)
 ```
 설치는 사용자에게 시키지 말고 직접 하고, 결과만 한 줄로 알린다.
 

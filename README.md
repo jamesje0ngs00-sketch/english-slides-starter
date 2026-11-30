@@ -25,7 +25,7 @@ https://github.com/jamesje0ngs00-sketch/english-slides-starter 저장소를 바�
 
 1. Claude 앱 Code 탭에서 받은 폴더를 열고 이렇게 말합니다.
    ```
-   README와 CLAUDE.md를 읽고 이 키트를 쓸 수 있게 준비해 줘
+   README와 CLAUDE.md를 읽고, 스킬까지 쓸 수 있게 준비하고 예시를 열어 줘
    ```
    (필요한 프로그램 설치와 예시 다시 만들기까지 Claude가 합니다.)
 2. 문제지 PDF나 사진을 넣고 말합니다.
@@ -42,6 +42,8 @@ https://github.com/jamesje0ngs00-sketch/english-slides-starter 저장소를 바�
 | `templates/` | 슬라이드 틀 |
 | `tools/` | 만들기·검수 도구 |
 | `decks/bookcase/` | 예시 원본 자료와 완성 파일, 제작 과정 기록(`작업기록.md`) |
+| `decks/andy/` | 수능 43~45번 예시(연수에서 본 것) |
+| `skills/` | 한 문장으로 만들게 하는 스킬(작업 설명서). `install.ps1`로 설치 |
 | `fonts/` | Pretendard 글꼴 (SIL Open Font License) |
 
 ## 안내
