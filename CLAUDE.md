@@ -13,8 +13,7 @@ tools/prep_images.py        art/*.png → img/*.jpg (긴 변 1200, 자르지 않
 tools/build.py              deck.json → out/<meta.file>.html (글꼴·그림 내장) + 다운로드 폴더에 사본
 tools/check.js              검수: 넘침·아래 4cm 글자·겹침·스크립트 오류 + 장마다 스크린샷(out/shots/)
 fonts/                      Pretendard (SIL OFL — 함께 배포 가능)
-assets/style/               그림 화풍 참조 3장
-decks/bookcase/             예시: book.json · plan.json · deck.json · art/ · img/ · out/ · 작업기록.md
+decks/bookcase/             예시(img/의 장면 그림 3장은 새 그림의 화풍 참조로도 씀): book.json · plan.json · deck.json · art/ · img/ · out/ · 작업기록.md
 ```
 
 ## 처음 한 번 준비 (사용자가 "준비해 줘"라고 하면 Claude가 직접 실행)
