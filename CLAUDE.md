@@ -11,6 +11,7 @@ templates/literature.html   슬라이드 틀 (deck.json을 읽어 그림)
 tools/book_segs.py          book.json + plan.json → deck.json의 지문 분석 장
 tools/prep_images.py        art/*.png → img/*.jpg (긴 변 1200, 자르지 않음)
 tools/build.py              deck.json → out/<meta.file>.html (글꼴·그림 내장) + 다운로드 폴더에 사본
+tools/worksheet.py          deck.json → out/<이름>_worksheet.docx (학생용 학습지, 슬라이드와 같은 문구·빈칸) + 다운로드 폴더에 사본
 tools/check.js              검수: 넘침·아래 4cm 글자·겹침·스크립트 오류 + 장마다 스크린샷(out/shots/)
 fonts/                      Pretendard (SIL OFL — 함께 배포 가능)
 decks/bookcase/             예시(img/의 장면 그림 3장은 새 그림의 화풍 참조로도 씀): book.json · plan.json · deck.json · art/ · img/ · out/ · 작업기록.md
@@ -37,7 +38,8 @@ powershell -ExecutionPolicy Bypass -File skills/install.ps1   # 스킬 설치(�
    - `deck.json` — 표지·순서 맞추기(`order`)·선지 해설(`slides`)·주요 표현(`concepts`)·어휘(`words`)
    - 그림 — `art/prompts.json` + `bash art/gen.sh 이름…` → `python tools/prep_images.py decks/<slug>`
 5. `python tools/build.py decks/<slug>` → `node tools/check.js decks/<slug>/out/*.html` → `out/shots/` 스크린샷을 직접 열어 확인 → 전달.
-6. 완성본은 다운로드 폴더에도 저장되며(build.py가 자동), 마무리 글에 **저장된 파일의 전체 경로**를 적는다.
+6. 학습지를 원하면 `python tools/worksheet.py decks/<slug>` — 주요 표현(`concepts`)·어휘(`words`)를 그대로 읽는다. 문구나 `((빈칸))`은 docx가 아니라 deck.json에서 고치고 슬라이드와 학습지를 함께 다시 만든다. 설치할 것 없음.
+7. 완성본은 다운로드 폴더에도 저장되며(build.py가 자동), 마무리 글에 **저장된 파일의 전체 경로**를 적는다.
 
 ## 구성 (예시 기준)
 

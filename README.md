@@ -32,7 +32,11 @@ https://github.com/jamesje0ngs00-sketch/english-slides-starter 저장소를 바�
    ```
    이 문제지 41~42번으로 decks/bookcase 예시처럼 수업 슬라이드를 만들어 줘. 만들기 전에 구성 계획부터 보여 줘
    ```
-3. 완성 파일은 **다운로드 폴더**에도 저장됩니다. 수업 중 E를 눌러 고치고 Ctrl+S로 저장하세요.
+3. 학습지가 필요하면 이어서 말합니다. 슬라이드와 **같은 문구, 같은 빈칸**의 Word 파일이 나옵니다.
+   ```
+   이 슬라이드로 학생용 학습지도 만들어 줘
+   ```
+4. 완성 파일은 **다운로드 폴더**에도 저장됩니다. 수업 중 E를 눌러 고치고 Ctrl+S로 저장하세요.
 
 ## 안에 든 것
 
@@ -40,7 +44,7 @@ https://github.com/jamesje0ngs00-sketch/english-slides-starter 저장소를 바�
 |---|---|
 | `CLAUDE.md` | Claude가 따르는 작업 규칙(구성·글자 크기·주석 원칙 등). 마음대로 고쳐 쓰세요 |
 | `templates/` | 슬라이드 틀 |
-| `tools/` | 만들기·검수 도구 |
+| `tools/` | 슬라이드·학습지 만들기, 검수 도구 |
 | `decks/bookcase/` | 예시 원본 자료와 완성 파일, 제작 과정 기록(`작업기록.md`) |
 | `decks/andy/` | 수능 43~45번 예시(연수에서 본 것) |
 | `skills/` | 한 문장으로 만들게 하는 스킬(작업 설명서). `install.ps1`로 설치 |
