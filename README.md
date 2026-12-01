@@ -4,7 +4,7 @@
 문제지를 Claude에게 주면 이 키트의 틀과 규칙(`CLAUDE.md`)대로 슬라이드를 만들어 줍니다.
 
 **▶ 예시 바로 열어 보기:** [2026학년도 10월 고3 학평 영어 43~45 「Martin과 Tom의 책장」](https://jamesje0ngs00-sketch.github.io/english-slides-starter/decks/bookcase/out/eng_bookcase_43-45_slides.html)
-(→·클릭·휠로 넘기기, T 해석, K 끊어 읽기, G 목록, E 편집)
+(→·클릭·휠로 넘기기, 선지를 누르면 지문의 근거로 이동, T 해석, K 끊어 읽기, G 목록, E 편집)
 
 ## 받아 가기
 

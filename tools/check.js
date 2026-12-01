@@ -15,7 +15,7 @@ const lowText = (root, safe) => {
     const r = document.createRange(); r.selectNodeContents(n);
     // 줄임(overflow: hidden)으로 가려진 글자는 세지 않는다
     let clip = Infinity; for (let a = el; a && a !== root.parentElement; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowY !== 'visible') clip = Math.min(clip, a.getBoundingClientRect().bottom) }
-    for (const b of r.getClientRects()) if (b.height && b.top < clip && b.bottom > safe + 1) { out.push(`${n.textContent.trim().slice(0, 18)}… (${Math.round(b.bottom)}px)`); break }
+    for (const b of r.getClientRects()) if (b.height && b.top < clip && Math.min(b.bottom, clip) > safe + 1) { out.push(`${n.textContent.trim().slice(0, 18)}… (${Math.round(b.bottom)}px)`); break }
   } return out
 };
 // 서로 겹치면 안 되는 것들(주석·[A] 괄호·쪽 표시·머리글·정리 상자 등)이 겹치는지

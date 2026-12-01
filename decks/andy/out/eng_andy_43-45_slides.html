@@ -68,6 +68,30 @@ html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font
 .hlsvg line{stroke:var(--hl);stroke-width:3;stroke-linecap:round}
 .hlsvg .hlink{opacity:0;transition:opacity .4s ease .3s}
 .hlsvg .hlink.on,.nobuild .hlsvg .hlink,body.editing .hlsvg .hlink{opacity:1}
+/* 선지 해설(영어판, 2026-12-01): 왼쪽 지문 전체, 오른쪽 문제·해설. 선지를 누르면 지문이 근거로 이동하고 형광이 칠해진다 */
+.qv .qp{position:absolute;left:28px;top:82px;width:672px;height:478px;overflow-y:auto;overflow-x:hidden;background:var(--card);border-radius:8px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 24px rgba(60,50,30,.06);scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000);mask-image:linear-gradient(#0000,#000 14px,#000 calc(100% - 14px),#0000)}
+.qv .qpi{position:relative;padding:14px 8px 240px 12px;font-family:"Times New Roman",Times,"PretendardE",serif;outline:none}
+.qv .qh{font-size:22px;text-align:center;margin:10px 0 2px;color:var(--sub)}.qv .qh:first-child{margin-top:0}
+.qv .ql{display:flex;font-size:24px;line-height:42px;white-space:nowrap;color:var(--sub)}
+.qv .ql i{flex:none;width:34px;font:600 17px/42px "PretendardE",sans-serif;color:var(--sub)}
+.qv .ql:has(.hl){color:#000}.qv .ql:has(.hl) i{color:var(--red);font-weight:700;font-size:19px}
+.qv .ql .hl{padding:4px 0}
+.qv .ql u{text-underline-offset:4px;margin-left:4px}
+.qv .qlocs{position:absolute;left:28px;top:30px;display:flex;gap:10px}
+.qv .qlocs button{font:inherit;font-size:20px;font-weight:700;color:#fff;background:#24324A;border:2px solid #24324A;border-radius:99px;padding:4px 16px;cursor:pointer}
+.qv .qlocs button.off{color:#24324A;background:#fff}
+.qv .right{left:716px;width:564px;border-left:0;padding:76px 28px 0 8px;justify-content:flex-start}
+.qv .cat{left:8px}
+.qv .stem{line-height:1.4;margin-bottom:10px;font-size:24px}
+.qv .qcs{display:grid;gap:6px;align-items:stretch}.qv .qcs.two{grid-template-columns:1fr 1fr}
+.qv .qc{position:relative;display:flex;gap:10px;align-items:center;min-height:40px;padding:2px 10px;font-size:24px;line-height:1.25;font-weight:600;background:#fff;border:2px solid var(--line);border-radius:12px;cursor:pointer;letter-spacing:-.02em}
+.qv .qc .num{width:30px;height:30px;margin:0;font-size:19px}
+.qv .qc:hover{border-color:var(--red);transform:none}
+.qv .qc.sel{background:var(--red);border-color:var(--red);color:#fff}.qv .qc.sel .num{color:var(--red);background:#fff;border-color:#fff;box-shadow:none}
+.qv .hr{margin:11px 0 10px;border:0}
+.qv .vd{margin-bottom:8px}.qv .el{font-size:24px;line-height:1.45}.qv .el+.el{margin-top:2px}
+.qv.sameq,.qv.sameq .step{transition:none!important}
+body.editing .qv .qc{cursor:text}
 .snap .hl,.snap .step,.snap .exp .bar{transition:none!important}
 
 /* cover */
@@ -568,7 +592,7 @@ const LOCK=JSON.parse(document.getElementById('lock').textContent||'false')===tr
 if(LOCK)document.body.classList.add('locked');
 // 브라우저에 기억한 수정 기록은 '몇 번째 장'으로 저장되므로, 장 구성이 같은 판에서만 쓴다(2026-11-09: 장을 끼워 넣자 기록이 한 장씩 어긋나 지문이 겹친 문제).
 // 구성이 다른 판의 기록은 쓰지 않는다. 파일 안에 함께 저장된 수정(수업용 저장)은 그 파일의 구성과 같으므로 그대로 쓴다
-const SIG=(()=>{const t=L.map(x=>x.kind+':'+(x.g?x.g.title:'')+(x.d?x.d.q+x.d.n:'')+(x.c?x.c.title:'')).join('|');let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 's'+(h>>>0).toString(36)})();
+const SIG=(()=>{const t=L.map(x=>x.kind+(x.kind==='q'&&META.qview!=='cards'?'v2':'')+':'+(x.g?x.g.title:'')+(x.d?x.d.q+x.d.n:'')+(x.c?x.c.title:'')).join('|');let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return 's'+(h>>>0).toString(36)})();
 if(EDITS.__sig&&EDITS.__sig!==SIG){for(const k in EDITS)delete EDITS[k]}
 if(!LOCK)try{const st=JSON.parse(localStorage.getItem(LS)||'{}');if(st.__sig===SIG)Object.assign(EDITS,st);else if(Object.keys(st).length)setTimeout(()=>{try{toast('예전 판에서 고친 기록은 이 파일과 장 구성이 달라 쓰지 않았습니다')}catch(e){}},1800)}catch(e){}
 EDITS.__sig=SIG;
@@ -595,6 +619,42 @@ const chip=(q,c)=>'<button class="chip" data-go="'+(FIRST[q]+NUM.indexOf(c))+'">
 const head=(t,em,ed)=>'<div class="fhd"><i></i><span>'+t+'</span>'+(em!=null?'<em'+(ed?' data-e="'+ed+'"':'')+'>'+esc(em)+'</em>':'')+'</div>';
 const pillsOf=no=>'<div class="pills">'+Array.from({length:NSC},(x,k)=>'<span class="'+(k+1===no?'on':'')+'">'+(k+1)+'</span>').join('')+'</div>';
 const DEEPAT={};D.forEach((d,i)=>{if(d.deep===true)DEEPAT[d.q]=i});D.forEach((d,i)=>{if(DEEPAT[d.q]==null&&d.ans)DEEPAT[d.q]=i});
+
+// ===== 선지 해설: 지문 전체에서 근거로 이동 =====
+// 지문 줄(book)을 (A)(B)(C)(D) 차례로 모아, 선지 근거(blocks)의 {형광}을 글자 자리로 찾는다. 하나라도 못 찾으면 예전 발췌 상자로 만든다(meta.qview:"cards"면 늘 발췌)
+const PASS=(()=>{const seen=new Set(),R=[];SEGS.forEach(g=>(g.book||[]).forEach(r=>{const k=r[0]+':'+r[1];if(!seen.has(k)){seen.add(k);R.push(r)}}));
+  if(R.length&&R.every(r=>/^\(.\)$/.test(r[0])))R.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);
+  const skip=/[\s“”"‘’'…·.,!?~\-]/,S=[],at=[];
+  const rows=R.map((r,ri)=>{const t=r[3].replace(/\{\d!?\|/g,'').replace(/\[\[|\]\]|[{}*]/g,'').replace(/¦$/,'').replace(/¦/g,' ').replace(/ +/g,' ');let p='',u=false;const us=[];
+    for(const c of t){if(c==='_'){u=!u;continue}if(!skip.test(c)){S.push(c);at.push([ri,p.length])}p+=c;us.push(u)}
+    return {pg:r[0],no:r[1],t:p,us}});
+  return {rows,s:S.join(''),at,skip}})();
+function evid(d){const out=[],fl=t=>[...t].filter(c=>!PASS.skip.test(c)).join('');
+  for(const b of d.blocks){if(!b.paras)return null;for(const p of b.paras){
+    let from=0;for(const part of p.replace(/[_*]|\[\[|\]\]/g,'').split(/…|\.\.\./)){const txt=fl(part.replace(/[{}]/g,''));if(!txt)continue;
+      let k=PASS.s.indexOf(txt,from);if(k<0)k=PASS.s.indexOf(txt);if(k<0)return null;from=k+txt.length;
+      let o=k,st=-1;for(const c of part){if(c==='{')st=o;else if(c==='}'){if(st>=0&&o>st)out.push([st,o-1]);st=-1}else if(!PASS.skip.test(c))o++}}}}
+  return out.length?out.map(([a,z])=>[PASS.at[a],PASS.at[z]]):null}
+const EV=D.map(evid),QV=META.qview!=='cards'&&D.length>0&&PASS.rows.length>0&&EV.every(Boolean);
+// 떨어진 근거는 묶음으로: 한 화면(9줄)에 같이 보이면 한 묶음
+function evGroups(E){const g=[];E.forEach(([a,z])=>{const h=g.find(h=>PASS.rows[h[0]].pg===PASS.rows[a[0]].pg&&Math.max(h[1],z[0])-Math.min(h[0],a[0])<9);if(h){h[0]=Math.min(h[0],a[0]);h[1]=Math.max(h[1],z[0])}else g.push([a[0],z[0]])});return g}
+const passHTML=E=>{let lab=null;return PASS.rows.map((r,ri)=>{const hs=E.filter(([a,z])=>a[0]<=ri&&ri<=z[0]).map(([a,z])=>[a[0]===ri?a[1]:0,z[0]===ri?z[1]+1:r.t.length]);
+    // 구절 끝의 문장 부호까지 줄이 이어질 때는 줄 끝까지
+    let h='',on=false,u=false;for(let i=0;i<=r.t.length;i++){const H=i<r.t.length&&hs.some(([p,q])=>p<=i&&i<q),U=i<r.t.length&&r.us[i];
+      if(u&&(!U||H!==on)){h+='</u>';u=false}if(on&&!H){h+='</span>';on=false}if(H&&!on){h+='<span class="hl act" data-s="1">';on=true}if(U&&!u){h+='<u>';u=true}if(i<r.t.length)h+=esc(r.t[i])}
+    const hd=typeof r.pg==='string'&&r.pg!==lab?'<div class="qh">'+esc(lab=r.pg)+'</div>':'';
+    return hd+'<div class="ql" data-r="'+ri+'"><i contenteditable="false">'+r.no+'</i><span>'+h+'</span></div>'}).join('')};
+function qvHTML(d,i,n,vd,jd){const E=EV[i],G=evGroups(E),set=D.map((x,k)=>[x,k+OFF]).filter(x=>x[0].q===d.q),two=set.every(x=>plain(x[0].choice).length<=17);
+  const loc=g=>{const a=PASS.rows[g[0]],z=PASS.rows[g[1]];return PG(a.pg)+a.no+(z.no!==a.no?'~'+z.no:'')+'째 줄'};
+  return '<section class="slide qv" data-i="'+n+'" data-q="'+d.q+'" data-t="'+d.q+'번 '+NUM[d.n-1]+'">'+
+   '<div class="qlocs">'+G.map((g,k)=>'<button type="button" data-loc="'+g[0]+'-'+g[1]+'"'+(k?' class="off"':'')+'>'+esc(loc(g))+'</button>').join('')+'</div>'+
+   '<div class="qp"><div class="qpi" data-e="'+n+':ps">'+passHTML(E)+'</div></div>'+
+   '<div class="right"><div class="cat"><i></i><span data-e="'+n+':cat">'+esc(d.cat)+'</span></div>'+
+   '<p class="stem">'+mk(d.stem)+'</p><div class="qcs'+(two?' two':'')+'">'+
+   set.map(([x,m])=>'<div class="qc'+(m===n?' sel':'')+'" data-go="'+m+'"><span class="num">'+x.n+'</span><span class="qct"'+(m===n?' data-e="'+n+':choice"':' data-c="'+m+'"')+'>'+mk(x.choice)+'</span></div>').join('')+'</div>'+
+   '<div class="hr"></div><div class="exp act" data-s="2"><div class="bar"></div><div class="vd step'+(d.ans?' ok':'')+'" data-s="2"><b>'+vd+'</b><span>'+jd+'</span></div>'+
+   d.exp.map((p,pi)=>'<p class="el step" data-s="'+(3+pi)+'" data-e="'+n+':e'+pi+'">'+bmk(mk(p),d.cards)+'</p>').join('')+
+   '</div>'+(DEEP[d.q]&&DEEPAT[d.q]===i?'<button class="deepbtn dtop step" data-s="4" data-deep="'+d.q+'">'+esc(DEEP[d.q].title.split(' — ')[0])+'</button>':'')+'</div></section>'}
 
 function strBody(S,ctr){const C=S.cols||[],R=S.rows||['인물의 눈','실제'],f=t=>ctr?bl(t||'',ctr):esc(t||'');
   return '<div class="stru">'+'<div class="rlab a">'+esc(R[0])+'</div><div class="rlab b">'+esc(R[1])+'</div>'+
@@ -692,7 +752,7 @@ order(x,n){const O=ORD,cd=c=>{const f=t=>esc(t).replace(/\{(.+?)\}/g,'<span clas
    '<div class="orow ochain">'+cd(Object.assign({fixed:true},O.fixed))+[0,1,2].map(i=>'<i class="oj"></i><div class="oslot" data-i="'+i+'"></div>').join('')+'</div>'+
    '<div class="ohint"></div></section>'},
 // 선지 근거 상자의 '[본문]'은 교재 위치로: 근거가 시작되는 줄 하나만('303쪽 5째 줄'). 발췌는 지문 분석과 끊는 곳이 달라 끝 줄은 적지 않는다
-q(x,n){const d=x.d,i=x.i,[vd,jd]=judge(d);
+q(x,n){const d=x.d,i=x.i,[vd,jd]=judge(d);if(QV)return qvHTML(d,i,n,vd,jd);
   const blocks=d.blocks.map((b,bi)=>{
     let inner;
     if(b.bogi!=null){const L3=['원혼의 출현','원한 형성의 배경','원한 해소의 과정과 결과'];inner='<div class="bogi">'+L3.map((t,k)=>'<div class="'+(k===b.bogi?'on':'')+'"><b>'+'㉠㉡㉢'[k]+'</b>'+t+'</div>'+(k<2?'<i>—</i>':'')).join('')+'</div>'}
@@ -826,6 +886,18 @@ function openVoc(v){closeVoc();const vt=v.textContent.trim(),w=WORDS.find(x=>vke
 function layoutPoem(s){}
 function layoutAll(){measureBook();slides.forEach(s=>{if(s.querySelector('.bookcard')){layoutBook(s);layoutPoem(s)}})}
 function stepsOf(s){if(s.dataset.q)return [];return [...new Set([...s.querySelectorAll('[data-s]')].map(e=>+e.dataset.s))].sort((a,b)=>a-b)}
+// 선지 해설 지문 이동. from: 같은 문항의 앞 선지 화면(그 자리에서 이어서 움직인다)
+function qvTo(s,a,z,smooth){const p=s.querySelector('.qp'),e1=s.querySelector('[data-r="'+a+'"]'),e2=s.querySelector('[data-r="'+z+'"]');if(!p||!e1||!e2)return;
+  p.scrollTo({top:(e1.offsetTop+e2.offsetTop+e2.offsetHeight)/2-p.clientHeight/2,behavior:smooth?'smooth':'instant'})}
+function qvEnter(s,from){const b=s.querySelector('.qlocs button');if(!b)return;const [a,z]=b.dataset.loc.split('-');
+  s.querySelectorAll('.qlocs button').forEach((x,k)=>x.classList.toggle('off',k>0));
+  if(from){s.querySelector('.qp').scrollTop=from.querySelector('.qp').scrollTop;qvTo(s,a,z,true);
+    s.querySelectorAll('.qp .hl').forEach((h,k)=>h.animate([{backgroundSize:'0% 100%'},{backgroundSize:'100% 100%'}],{duration:450,delay:300+k*180,fill:'backwards',easing:'ease-in-out'}))}
+  else qvTo(s,a,z,false)}
+function qvSync(){deck.querySelectorAll('.qct[data-c]').forEach(e=>{const o=deck.querySelector('[data-e="'+e.dataset.c+':choice"]');if(o)e.innerHTML=o.innerHTML})}
+qvSync();
+deck.addEventListener('click',e=>{const b=e.target.closest('.qlocs button');if(!b)return;e.stopPropagation();const s=b.closest('.slide'),[a,z]=b.dataset.loc.split('-');
+  s.querySelectorAll('.qlocs button').forEach(x=>x.classList.toggle('off',x!==b));qvTo(s,a,z,true)},true);
 let cur=0,si=0,build=true;
 if(!TRAILER){try{const st=JSON.parse(sessionStorage.getItem(LS+':pos')||'null');if(st)cur=Math.min(st.c,N-1)}catch(e){}}
 function apply(){const s=slides[cur],st=stepsOf(s),lim=build&&!s.dataset.q?(si===0?0:st[si-1]):99;
@@ -839,8 +911,9 @@ function apply(){const s=slides[cur],st=stepsOf(s),lim=build&&!s.dataset.q?(si==
    if(cue&&done!==cue.classList.contains('on')){cue.classList.toggle('on',done)}}}
 function show(i,atEnd){if(i!==0)trailerReady=false;
   // 들어가는 장은 움직임 없이 바로 그 상태로(전에 켜 둔 형광이 사라지며 잔상처럼 보이지 않게)
-  const sn=slides[i];sn.classList.add('snap');
-  slides.forEach((s,k)=>s.classList.toggle('cur',k===i));cur=i;si=atEnd?stepsOf(slides[i]).length:0;apply();void sn.offsetWidth;sn.classList.remove('snap');ui();try{sessionStorage.setItem(LS+':pos',JSON.stringify({c:cur}))}catch(e){}}
+  const sn=slides[i],so=slides[cur],same=so!==sn&&so.matches('.qv.cur')&&sn.matches('.qv')&&so.dataset.q===sn.dataset.q;sn.classList.add('snap');
+  if(same){sn.classList.add('sameq');so.classList.add('sameq')}
+  slides.forEach((s,k)=>s.classList.toggle('cur',k===i));cur=i;si=atEnd?stepsOf(slides[i]).length:0;apply();void sn.offsetWidth;sn.classList.remove('snap');if(sn.matches('.qv'))qvEnter(sn,same?so:null);if(same)setTimeout(()=>{sn.classList.remove('sameq');so.classList.remove('sameq')},60);ui();try{sessionStorage.setItem(LS+':pos',JSON.stringify({c:cur}))}catch(e){}}
 function next(){if(trailerReady&&cur===0){startTrailer();return}const m=stepsOf(slides[cur]).length;if(build&&si<m){si++;apply();ui()}else if(cur<N-1)show(cur+1)}
 function prev(){if(build&&si>0){si--;apply();ui()}else if(cur>0)show(cur-1,true)}
 const prog=document.getElementById('prog');const segs=[[0,A0-1],...(SEGS.length?[[A0,OFF-1]]:[]),...QS.map(q=>[FIRST[q],FIRST[q]+D.filter(d=>d.q===q).length-1]),...(CI.length?[[CI[0],CI[CI.length-1]]]:[])];
@@ -907,7 +980,7 @@ function setEdit(on){if(LOCK)return;if(!on)saveSheet();editing=on;document.body.
   deck.querySelectorAll('[data-e]').forEach(el=>{if(on)el.setAttribute('contenteditable','true');else el.removeAttribute('contenteditable')});
   const b=document.getElementById('bEdit');b.textContent=on?'편집 끝':'편집';b.classList.toggle('act',on);
   if(!on){let ch=0;deck.querySelectorAll('[data-e]').forEach(el=>{const k=el.dataset.e,h=clean(el);if(h!==ORIG[k]){if(EDITS[k]!==h)ch++;EDITS[k]=h}else if(EDITS[k]!=null){delete EDITS[k];ch++}});
-    try{localStorage.setItem(LS,JSON.stringify(EDITS))}catch(e){}layoutAll();apply();toast(ch?'수정 내용을 저장했습니다 · 다른 컴퓨터에서 쓰려면 [파일 저장]':'편집 모드를 마쳤습니다')}else toast('편집 모드 — 글자를 클릭해 고치세요')}
+    try{localStorage.setItem(LS,JSON.stringify(EDITS))}catch(e){}qvSync();layoutAll();apply();toast(ch?'수정 내용을 저장했습니다 · 다른 컴퓨터에서 쓰려면 [파일 저장]':'편집 모드를 마쳤습니다')}else toast('편집 모드 — 글자를 클릭해 고치세요')}
 // dist=true면 배포용: 지금까지 고친 내용을 넣고 편집을 잠근 파일
 function saveFile(dist){if(LOCK)return;if(editing)setEdit(false);saveMenu(false);const j=JSON.stringify(EDITS).replace(/</g,'\\u003c');
   const out=SRC.replace(/(<script id="edits" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+j+b)
@@ -955,7 +1028,8 @@ stage.addEventListener('click',e=>{if(editing)return;
   if(bk){if(!bk.classList.contains('on')&&!bk.classList.contains('open')){bk.classList.add('open');apply();return}if(bk.dataset.hanja){openSheet(HANJA[bk.dataset.hanja]?'hanja':'card',bk.dataset.hanja);return}}
   const bm=e.target.closest('.bm');if(bm){openSheet('card',bm.dataset.card);return}
   const dp=e.target.closest('[data-deep]');if(dp){openSheet('deep',dp.dataset.deep);return}
-  const q=e.target.closest('[data-go]');if(q){show(+q.dataset.go);return}
+  const q=e.target.closest('[data-go]');if(q){if(+q.dataset.go!==cur)show(+q.dataset.go);return}
+  if(e.target.closest('.qp'))return;  // 선지 해설의 지문은 눌러도 넘어가지 않는다(손으로 올리고 내려 볼 수 있게)
   if(e.clientX<innerWidth*0.12)prev();else next()});
 addEventListener('wheel',e=>{if(editing||sheetOpen()||ovOpen())return;e.preventDefault();if(trailerOn){endTrailer();return}if(e.deltaY>0)next();else if(e.deltaY<0)prev()},{passive:false});
 let tx=null;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
