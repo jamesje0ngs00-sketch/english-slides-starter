@@ -2,7 +2,7 @@
 
 문제지(PDF·사진)를 받아 수업에서 바로 쓸 **단일 HTML 슬라이드**를 만든다.
 결과물은 인터넷 없이 열리는 파일 하나(글꼴·그림 내장)이고, 크롬·엣지에서 1280×720 무대를 화면 크기에 맞춰 키운다.
-본보기는 `decks/andy/`(2027학년도 수능 영어 43~45)와 `decks/bookcase/`(2026학년도 10월 고3 학평 영어 43~45 「Martin과 Tom의 책장」)이다. **새 지문은 이 예시의 구성과 파일 형식을 그대로 따른다.**
+본보기는 `decks/andy/`(2027학년도 수능 영어 43~45 「Andy의 자유투」)이다. **새 지문은 이 예시의 구성과 파일 형식을 그대로 따른다.**
 
 ## 폴더 구조
 
@@ -14,7 +14,7 @@ tools/build.py              deck.json → out/<meta.file>.html (글꼴·그림 �
 tools/worksheet.py          deck.json → out/<이름>_worksheet.docx (학생용 학습지, 슬라이드와 같은 문구·빈칸) + 다운로드 폴더에 사본
 tools/check.js              검수: 넘침·아래 4cm 글자·겹침·스크립트 오류 + 장마다 스크린샷(out/shots/)
 fonts/                      Pretendard (SIL OFL — 함께 배포 가능)
-decks/bookcase/             예시(img/의 장면 그림 3장은 새 그림의 화풍 참조로도 씀): book.json · plan.json · deck.json · art/ · img/ · out/ · 작업기록.md
+decks/andy/                 예시(img/의 장면 그림은 새 그림의 화풍 참조로도 씀): book.json · plan.json · deck.json · art/ · img/ · out/ · 작업기록.md
 ```
 
 ## 처음 한 번 준비 (사용자가 "준비해 줘"라고 하면 Claude가 직접 실행)

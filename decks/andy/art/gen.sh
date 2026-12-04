@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # 그림 생성: bash gen.sh seg1 seg2 ...   (prompts.json 사용, 결과는 이 폴더의 <이름>.png)
 # Codex 모델은 gpt-6.1-sol로 고정(astra 금지). stdin을 닫아야 멈추지 않음. 여러 장을 동시에 그림
-# 참조: 화풍(「책장」 그림 3장, 그림 기법만) + 인물(먼저 그린 seg1·portrait_martin)
+# 참조: 화풍(이 예시의 장면 그림 3장, 그림 기법만) + 인물(먼저 그린 seg1·seg2)
 cd "$(dirname "$0")"
-style="../../bookcase/img"
+style="../img"
 for n in "$@"; do
   [ -f "$n.png" ] && { echo "SKIP $n"; continue; }
   refs=(-i "$style/seg1.jpg" -i "$style/seg3.jpg" -i "$style/seg4.jpg")

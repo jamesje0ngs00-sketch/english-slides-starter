@@ -3,7 +3,7 @@
 연수 「AI로 수업 자료 제작하기」에서 소개한 **HTML 수업 슬라이드**를 직접 만들어 볼 수 있는 시작 키트입니다.
 문제지를 Claude에게 주면 이 키트의 틀과 규칙(`CLAUDE.md`)대로 슬라이드를 만들어 줍니다.
 
-**▶ 예시 바로 열어 보기:** [2026학년도 10월 고3 학평 영어 43~45 「Martin과 Tom의 책장」](https://jamesje0ngs00-sketch.github.io/english-slides-starter/decks/bookcase/out/eng_bookcase_43-45_slides.html)
+**▶ 예시 바로 열어 보기:** [2027학년도 수능 영어 43~45 「Andy의 자유투」](https://jamesje0ngs00-sketch.github.io/english-slides-starter/decks/andy/out/eng_andy_43-45_slides.html)
 (→·클릭·휠로 넘기기, 선지를 누르면 지문의 근거로 이동, T 해석, K 끊어 읽기, G 목록, E 편집)
 
 ## 받아 가기
@@ -30,7 +30,7 @@ https://github.com/jamesje0ngs00-sketch/english-slides-starter 저장소를 바�
    (필요한 프로그램 설치와 예시 다시 만들기까지 Claude가 합니다.)
 2. 문제지 PDF나 사진을 넣고 말합니다.
    ```
-   이 문제지 41~42번으로 decks/bookcase 예시처럼 수업 슬라이드를 만들어 줘. 만들기 전에 구성 계획부터 보여 줘
+   이 문제지 41~42번으로 decks/andy 예시처럼 수업 슬라이드를 만들어 줘. 만들기 전에 구성 계획부터 보여 줘
    ```
 3. 학습지가 필요하면 이어서 말합니다. 슬라이드와 **같은 문구, 같은 빈칸**의 Word 파일이 나옵니다.
    ```
@@ -45,7 +45,6 @@ https://github.com/jamesje0ngs00-sketch/english-slides-starter 저장소를 바�
 | `CLAUDE.md` | Claude가 따르는 작업 규칙(구성·글자 크기·주석 원칙 등). 마음대로 고쳐 쓰세요 |
 | `templates/` | 슬라이드 틀 |
 | `tools/` | 슬라이드·학습지 만들기, 검수 도구 |
-| `decks/bookcase/` | 예시 원본 자료와 완성 파일, 제작 과정 기록(`작업기록.md`) |
 | `decks/andy/` | 수능 43~45번 예시(연수에서 본 것) |
 | `skills/` | 한 문장으로 만들게 하는 스킬(작업 설명서). `install.ps1`로 설치 |
 | `fonts/` | Pretendard 글꼴 (SIL Open Font License) |

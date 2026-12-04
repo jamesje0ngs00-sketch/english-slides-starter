@@ -6,7 +6,7 @@ description: 영어 지문이나 문장으로 수업용 HTML 슬라이드를 eng
 # 영어 수업 슬라이드
 
 1. **키트 찾기**: 이 스킬 폴더의 `kit_path.txt`에 적힌 폴더가 키트다. 없으면 바탕화면에서 `templates/literature.html`과 `tools/build.py`가 있는 폴더를 찾고, 찾은 경로를 `kit_path.txt`에 적는다.
-2. **규칙 읽기**: 키트의 `CLAUDE.md`를 처음부터 끝까지 읽는다. 본보기는 `decks/andy`와 `decks/bookcase`.
+2. **규칙 읽기**: 키트의 `CLAUDE.md`를 처음부터 끝까지 읽는다. 본보기는 `decks/andy`.
 3. **계획 먼저**: 무엇을 몇 장으로 만들지 짧게 보여 주고 "좋아"를 받은 뒤에 만든다.
 4. **만들기**: 새 폴더 `decks/<영문 이름>`에 만든다.
    - 시험 지문: `decks/andy`와 같은 구성(지문 분석 → 순서 맞추기 → 선지 해설 → 주요 표현). `decks/andy/make_data.py`를 본보기로 쓴다.
